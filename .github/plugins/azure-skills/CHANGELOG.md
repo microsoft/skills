@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.139
+
+- fix: represent unknown native-module evidence as null in app-onboard-prereq ([#3575](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3575))
+
+## 1.2.138
+
+- feat: expand azure-ai offline preflights for Speech, Translator, Language, Vision, Face, and API retirements ([#3581](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3581))
+
+## 1.2.137
+
+- fix: smoke-test Foundry agents when inference access is unknown ([#3584](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3584))
+
+## 1.2.136
+
+- feat: add LangChain and LangGraph hosting guidance for Microsoft Foundry ([#3571](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3571))
+
+## 1.2.135
+
+- fix: validate fine-tuning authentication endpoints ([#3569](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3569))
+
+## 1.2.134
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.10 ([#3574](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3574))
+
 ## 1.2.133
 
 - fix: distinguish resource metadata from Azure Resource Health ([#3513](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3513))
