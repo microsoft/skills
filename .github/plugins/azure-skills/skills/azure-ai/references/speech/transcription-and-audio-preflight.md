@@ -3,8 +3,12 @@
 For local audio header validation, Speech endpoint/Entra auth preflight, Fast
 Transcription (`2025-10-15`), Batch Transcription (`2025-10-15` / `2024-11-15`)
 and Batch Synthesis (`2024-04-01`). For native Speech SDK text logs, use
-[Speech SDK client diagnostics](diagnostics.md). Route Microsoft Foundry Voice
-Agents (`kind: voice` / `azd ai agent`) to `microsoft-foundry`.
+[Speech SDK client diagnostics](diagnostics.md). For custom-domain paths, Entra
+token forms, SDK initialization and custom model expiry, use
+[request and access](request-and-access.md); for batch output storage, time to
+live, per-file failures and `404` lookups, use [batch jobs](batch-jobs.md).
+Route Microsoft Foundry Voice Agents (`kind: voice` / `azd ai agent`) to
+`microsoft-foundry`.
 
 ## Workflow
 
@@ -31,7 +35,8 @@ Agents (`kind: voice` / `azd ai agent`) to `microsoft-foundry`.
    ```
 
    Modes: `realtime-sdk`, `fast-transcription`, `batch-transcription`,
-   `batch-transcription-files`, `batch-synthesis-job`.
+   `batch-transcription-files`, `batch-transcription-request`,
+   `batch-transcription-lookup`, `batch-synthesis-job`.
    [Bash](../../scripts/inspect-speech-audio.sh) and
    [PowerShell](../../scripts/inspect-speech-audio.ps1) launchers use exit codes
    `0` report/`--help`, `1` file/JSON error, `2` usage error, `3` Node 22+ missing.
