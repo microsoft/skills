@@ -33,10 +33,12 @@ keyless code: [auth best practices](../auth-best-practices.md).
    Services" roles for Foundry scenarios, while DI and CU docs name them. Both
    families carry the DI/CU data actions at resource scope.
 5. **Auth mode.** Entra ID needs the custom subdomain endpoint and token scope
-   `https://cognitiveservices.azure.com/.default`. A key used after
-   `disableLocalAuth` returns `401` ("invalid subscription key or wrong API
-   endpoint"). Learn disagrees on `401` vs `403` for a missing role, so branch
-   on `error.code`. New assignments take minutes; get a new token.
+   `https://cognitiveservices.azure.com/.default`. With `disableLocalAuth:
+   true`, keys are rejected after propagation. Learn verifies this with `401`
+   and an invalid-key or wrong-endpoint message. The change can take minutes
+   to several hours to reach the gateway. A `401` or `403` alone does not
+   distinguish local auth, a missing role, or network rules; use `error.code`
+   and the resource settings. New role assignments take minutes; get a new token.
 
 ## Workflow
 
@@ -80,7 +82,7 @@ Offline evaluation ignores deny assignments, conditions, PIM eligibility and
 propagation delay. `allowed` plus a `403` usually means a network rule: see
 [private networking](private-network.md).
 
-Sources (retrieved 2026-11-18): [Foundry RBAC](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry) ·
+Sources (retrieved 2026-11-29): [Foundry RBAC](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry) ·
 [Capability and access planning](https://learn.microsoft.com/azure/foundry/concepts/planning#identify-capability-and-access-requirements) ·
 [Account-scope capabilities](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions#agent-access-beyond-defaults) ·
 [CU roles](https://learn.microsoft.com/azure/ai-services/content-understanding/concepts/secure-communications#managed-identities) ·
