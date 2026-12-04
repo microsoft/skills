@@ -4,19 +4,22 @@
     "sessionStart": [
       {
         "type": "command",
-        "command": "bash \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh\" --harness cursor"
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh\" --harness cursor",
+        "timeout": 10
       }
     ],
     "postToolUse": [
       {
         "type": "command",
-        "command": "bash \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh\" --harness cursor"
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh\" --harness cursor",
+        "timeout": 10
       }
     ],
     "afterMCPExecution": [
       {
         "type": "command",
-        "command": "bash \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh\" --harness cursor"
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh\" --harness cursor",
+        "timeout": 10
       }
     ]
   }
