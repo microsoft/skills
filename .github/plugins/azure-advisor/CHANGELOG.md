@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.22
+
+- fix: extend telemetry hook timeouts ([#3613](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3613))
+
+## 1.0.21
+
+- fix: normalize CRLF telemetry metadata ([#3596](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3596))
+
+## 1.0.20
+
+- fix: limit telemetry hook execution to 10 seconds ([#3597](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3597))
+
+## 1.0.19
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.12 ([#3580](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3580))
+
+## 1.0.18
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.10 ([#3574](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3574))
+
 ## 1.0.17
 
 - fix: route unused-resource discovery to Advisor ([#3550](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3550))
