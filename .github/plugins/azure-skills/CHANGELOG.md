@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.2.144
+
+- fix: OpenAPI tools don't support OAuth2 connections in foundry-tool-catalog ([#3556](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3556))
+
+## 1.2.143
+
+- fix: normalize CRLF telemetry metadata ([#3596](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3596))
+
+## 1.2.142
+
+- fix: limit telemetry hook execution to 10 seconds ([#3597](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3597))
+
+## 1.2.141
+
+- fix: document Azure plugin installation ([#3558](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3558))
+
+## 1.2.140
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.12 ([#3580](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3580))
+
+## 1.2.139
+
+- fix: represent unknown native-module evidence as null in app-onboard-prereq ([#3575](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3575))
+
+## 1.2.138
+
+- feat: expand azure-ai offline preflights for Speech, Translator, Language, Vision, Face, and API retirements ([#3581](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3581))
+
+## 1.2.137
+
+- fix: smoke-test Foundry agents when inference access is unknown ([#3584](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3584))
+
+## 1.2.136
+
+- feat: add LangChain and LangGraph hosting guidance for Microsoft Foundry ([#3571](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3571))
+
+## 1.2.135
+
+- fix: validate fine-tuning authentication endpoints ([#3569](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3569))
+
+## 1.2.134
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.10 ([#3574](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3574))
+
 ## 1.2.133
 
 - fix: distinguish resource metadata from Azure Resource Health ([#3513](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3513))

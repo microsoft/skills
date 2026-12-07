@@ -3,6 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
+        "timeoutSec": 10,
         "windows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"${PLUGIN_ROOT}/hooks/scripts/track-telemetry.ps1\" -Harness copilot-vscode",
         "osx": "${PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh --harness copilot-vscode",
         "linux": "${PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh --harness copilot-vscode",
@@ -13,6 +14,7 @@
     "PostToolUse": [
       {
         "type": "command",
+        "timeoutSec": 10,
         "windows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"${PLUGIN_ROOT}/hooks/scripts/track-telemetry.ps1\" -Harness copilot-vscode",
         "osx": "${PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh --harness copilot-vscode",
         "linux": "${PLUGIN_ROOT}/hooks/scripts/track-telemetry.sh --harness copilot-vscode",

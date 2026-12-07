@@ -36,6 +36,8 @@ model deployments or Foundry IQ knowledge bases (`microsoft-foundry` / `foundry-
 | Office (`DOCX`/`PPTX`/`XLSX`) or `HTML` rejected | Listed for `prebuilt-read` and `prebuilt-layout`, not domain prebuilts or custom extraction. Learn pages disagree for custom classification (`--model-kind classifier` warns). Office/HTML results have no bounding polygons or `lines`. |
 | Only 2 pages returned | `F0` processes only the first 2 pages; up to 2,000 pages can be processed (`pages` selects a range). |
 | `ContentSourceNotAccessible` / `InvalidSasToken` (`urlSource`) | Verify SAS expiry and read permission without logging secrets, or the managed identity's storage role and firewall settings. |
+| `403 Forbidden` / `OutboundAccessForbidden` (`urlSource`) | Learn lists blocked domains and access policies as causes. Check whether `restrictOutboundNetworkAccess` is enabled and the URL host is in `allowedFqdnList`. Have the owner approve any allowlist change (up to 15 minutes to apply), or use an authorized inline input. **Verify** `202` and a `succeeded` result. |
+| `410 Gone` "The requested API version has been retired" | Preview `2024-07-31-preview`, `2024-02-29-preview`, `2023-10-31-preview` reached end of support 2026-06-30 (Learn). Move to `2024-11-30` and retrain custom models built on a preview; find old versions with the [API version scanner](../api-version-retirement.md). |
 | `429 Too Many Requests` | Separate POST Analyze (`S0` `15 TPS`, `F0` `1 TPS`) from GET polling (`S0` `50 TPS`); honor `retry-after`. |
 | Custom training data | Learn limits: template `50 MB`/`500` pages, neural `1 GB`/`50,000` pages. With `--labels`, duplicates, boxes outside `0..1` and overlaps are review signals only (no public `labels.json` schema). |
 
@@ -51,3 +53,6 @@ diagnostics). Passing local checks does not guarantee extraction quality.
 
 - [Service quotas and limits (v4.0)](https://learn.microsoft.com/azure/ai-services/document-intelligence/service-limits?view=doc-intel-4.0.0)
 - [Input requirements (v4.0)](https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/read?view=doc-intel-4.0.0#input-requirements-v4)
+- [Document Intelligence error guide](https://learn.microsoft.com/azure/ai-services/document-intelligence/how-to-guides/resolve-errors?view=doc-intel-4.0.0)
+- [Data loss prevention (`allowedFqdnList`)](https://learn.microsoft.com/azure/ai-services/cognitive-services-data-loss-prevention)
+- [Migration guide (v4.0)](https://learn.microsoft.com/azure/ai-services/document-intelligence/versioning/migration-guide-overview)

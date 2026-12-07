@@ -5,6 +5,7 @@ import { realpathSync } from "node:fs";
 import { open } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { decodeJsonText } from "./json-file.mjs";
 
 const FAST_MAX_BYTES = 500 * 1024 * 1024;
 const FAST_MAX_SECONDS = 5 * 3600;
@@ -15,8 +16,11 @@ const MODES = new Set([
   "fast-transcription",
   "batch-transcription",
   "batch-transcription-files",
+  "batch-transcription-request",
+  "batch-transcription-lookup",
   "batch-synthesis-job",
 ]);
+const JSON_MODES = new Set(["batch-transcription-files", "batch-transcription-request", "batch-transcription-lookup", "batch-synthesis-job"]);
 const WAV_TAGS = new Map([
   [0x0001, "pcm"],
   [0x0003, "ieee_float"],
@@ -33,9 +37,13 @@ const SAFE_CODE = /^[A-Za-z0-9._:-]{1,80}$/;
 
 function usage() {
   return [
-    "Usage: node inspect-speech-audio.mjs --file <audio-or-json-path> [--mode realtime-sdk|fast-transcription|batch-transcription|batch-transcription-files|batch-synthesis-job]",
+    "Usage: node inspect-speech-audio.mjs --file <audio-or-json-path> [--mode realtime-sdk|fast-transcription|batch-transcription|batch-transcription-files|batch-transcription-request|batch-transcription-lookup|batch-synthesis-job]",
+    "       [--storage-account <name> --storage-container <name>] (batch-transcription-files only)",
     "",
-    "Inspects local audio headers or Speech batch status/files JSON offline without emitting audio or transcript content.",
+    "Inspects local audio headers or Speech batch request/status/files/report JSON offline without emitting audio,",
+    "transcript content, URLs or SAS values. batch-transcription-request reads the submit body you send;",
+    "batch-transcription-lookup reads {status, path, body, facts} for a failed GET. The storage flags compare",
+    "transcription result URLs, not report URLs or blob contents, with the expected account and container.",
     "Exit codes: 0 = report written or --help, 1 = file/read/size/JSON error, 2 = usage/argument error.",
   ].join("\n");
 }
@@ -174,7 +182,225 @@ async function detectAudioContainer(handle, byteLength) {
   return { container: "unrecognized" };
 }
 
-function inspectBatchJson(raw, mode) {
+// Common per-file errorKind hints seen in batch transcription reports.
+const ERROR_KIND_HINTS = {
+  DownloadRecordingsUrisAuthenticationError: "check whether the service could authenticate to the audio URL, including SAS expiration, permissions and storage firewall rules.",
+  RecordingsUriNotFound: "check whether the source blob still exists and the path is correct.",
+};
+const PROPERTY_LEVEL_FIELDS = ["destinationContainerUrl", "timeToLiveHours", "timeToLive", "diarizationEnabled", "diarization", "wordLevelTimestampsEnabled", "displayFormWordLevelTimestampsEnabled", "punctuationMode", "profanityFilterMode", "channels", "languageIdentification"];
+const HOUR_MS = 3600 * 1000;
+
+// Reads only scheme and the SAS parameters se/sp/si/sig. URLs, hosts and signatures are never returned.
+function sasSummary(value, now) {
+  let u;
+  try { u = new URL(value); } catch { return { parsed: false }; }
+  const p = u.searchParams;
+  const hasExplicitPermissions = p.has("sp");
+  const sp = p.get("sp") ?? "";
+  const expiry = p.has("se") ? Date.parse(p.get("se")) : Number.NaN;
+  return {
+    parsed: true,
+    https: u.protocol === "https:",
+    hasSas: p.has("sig"),
+    storedPolicy: p.has("si"),
+    hasExplicitPermissions,
+    permissions: /^[a-z]{1,20}$/.test(sp) ? sp : "",
+    hoursLeft: Number.isFinite(expiry) ? Math.round(((expiry - now) / HOUR_MS) * 10) / 10 : undefined,
+  };
+}
+
+function statusOf(findings) {
+  return findings.some((f) => f.severity === "error")
+    ? "failed_preflight"
+    : findings.some((f) => f.severity === "warning") ? "passed_with_warnings" : "passed_local_checks";
+}
+
+// Batch transcription submit body (api-version 2024-11-15 or later).
+export function inspectBatchRequest(raw, now = Date.now()) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("INVALID_BATCH_JSON");
+  const findings = [];
+  const add = (code, severity, basis, detail) => findings.push({ code, severity, basis, detail });
+  const props = raw.properties && typeof raw.properties === "object" && !Array.isArray(raw.properties) ? raw.properties : undefined;
+  const dest = props?.destinationContainerUrl;
+  const hasPropertiesDest = typeof dest === "string" && dest.trim().length > 0;
+
+  if (typeof raw.locale !== "string" || !raw.locale) add("LOCALE_MISSING", "error", "learn", "locale is required at the root of the submit body.");
+  if (typeof raw.displayName !== "string" || !raw.displayName.trim()) add("DISPLAY_NAME_MISSING", "error", "learn", "displayName is required at the root of the submit body.");
+  if (raw.destinationContainerUrl !== undefined) {
+    add("DESTINATION_AT_ROOT_IGNORED", "warning", "learn", hasPropertiesDest
+      ? "destinationContainerUrl is also set at the root of the body. The root-level field is ignored while properties.destinationContainerUrl controls the output destination; remove the unused root field."
+      : "destinationContainerUrl is at the root of the body. Learn: it belongs inside properties; at the root it is ignored and results go to Microsoft-managed storage. Move it into properties.");
+  }
+  const misplaced = PROPERTY_LEVEL_FIELDS.filter((k) => k !== "destinationContainerUrl" && raw[k] !== undefined);
+  if (misplaced.length) add("PROPERTY_AT_ROOT", "warning", "learn", `These fields belong inside properties and are ignored or rejected at the root: ${misplaced.join(", ")}.`);
+
+  const ttl = props?.timeToLiveHours;
+  if (ttl === undefined) add("TTL_MISSING", "error", "learn", "properties.timeToLiveHours is required (6 to 744 hours); omitting it fails submit with 400 InvalidPayload. The transcription is kept for that period after completion and results in Microsoft-managed storage are deleted with the job (Learn); verify retention for blobs in your own destination container directly.");
+  else if (!Number.isInteger(ttl) || ttl < 6 || ttl > 744) add("TTL_OUT_OF_RANGE", "error", "learn", "properties.timeToLiveHours must be an integer from 6 to 744 (31 days); values outside this range fail submit with 400 InvalidPayload.");
+  if (props?.timeToLive !== undefined) add("OLD_TTL_PROPERTY", "warning", "learn", "timeToLive is the retired v3.x property; api-version 2024-11-15 and later use properties.timeToLiveHours.");
+
+  const urls = Array.isArray(raw.contentUrls) ? raw.contentUrls : undefined;
+  const container = typeof raw.contentContainerUrl === "string" ? raw.contentContainerUrl : undefined;
+  if (!urls?.length && !container) add("CONTENT_SOURCE_MISSING", "error", "learn", "Provide a nonempty contentUrls array or contentContainerUrl at the root of the body.");
+  if (urls && container) add("CONTENT_SOURCE_BOTH", "warning", "learn", "Both contentUrls and contentContainerUrl are set; use one source.");
+  if (urls && urls.length > 1000) add("TOO_MANY_CONTENT_URLS", "error", "learn", `contentUrls has ${urls.length} entries; up to 1000 are allowed.`);
+
+  const sources = [...(urls ?? []).map((u) => ({ u, container: false })), ...(container ? [{ u: container, container: true }] : [])];
+  const sourceSummary = { total: sources.length, withSas: 0, withoutSas: 0, unparsed: 0, expired: 0, expiresWithin24h: 0, missingRead: 0, containerMissingList: 0, storedPolicyPermissionsUnverified: 0 };
+  for (const { u, container: isContainer } of sources) {
+    const s = sasSummary(u, now);
+    if (!s.parsed) { sourceSummary.unparsed += 1; continue; }
+    if (s.hasSas) sourceSummary.withSas += 1; else sourceSummary.withoutSas += 1;
+    if (s.hasSas && s.storedPolicy && !s.hasExplicitPermissions) {
+      sourceSummary.storedPolicyPermissionsUnverified += 1;
+    } else {
+      if (s.hasSas && !s.permissions.includes("r")) sourceSummary.missingRead += 1;
+      if (s.hasSas && isContainer && !s.permissions.includes("l")) sourceSummary.containerMissingList += 1;
+    }
+    if (s.hoursLeft !== undefined && s.hoursLeft <= 0) sourceSummary.expired += 1;
+    else if (s.hoursLeft !== undefined && s.hoursLeft < 24) sourceSummary.expiresWithin24h += 1;
+  }
+  if (sourceSummary.unparsed) add("SOURCE_URL_UNPARSED", "warning", "tool", `${sourceSummary.unparsed} source URL(s) could not be parsed.`);
+  if (sourceSummary.expired) add("SOURCE_SAS_EXPIRED", "warning", "diagnostic", `${sourceSummary.expired} source SAS URL(s) are already expired; expired source URLs typically fail with DownloadRecordingsUrisAuthenticationError (or job Failed / InvalidUri).`);
+  if (sourceSummary.expiresWithin24h) add("SOURCE_SAS_SHORT_LIFETIME", "warning", "learn", `${sourceSummary.expiresWithin24h} source SAS URL(s) expire within 24 hours. Learn: at peak hours a job can take up to 30 minutes to start and up to 24 hours to complete, so a short SAS can expire before the file is read.`);
+  if (sourceSummary.missingRead) add("SOURCE_SAS_NO_READ", "warning", "learn", `${sourceSummary.missingRead} source SAS URL(s) lack read (r) permission.`);
+  if (sourceSummary.containerMissingList) add("CONTAINER_SAS_NO_LIST", "warning", "learn", "contentContainerUrl SAS needs read (r) and list (l) permissions.");
+  if (sourceSummary.storedPolicyPermissionsUnverified) add("SOURCE_SAS_STORED_POLICY_UNVERIFIED", "warning", "learn", `${sourceSummary.storedPolicyPermissionsUnverified} source SAS URL(s) use a stored access policy (si=) without explicit sp permissions; inspect the stored access policy in Azure Storage to confirm it grants read (r) (and list (l) for contentContainerUrl) with sufficient expiry.`);
+  if (sourceSummary.withoutSas) add("SOURCE_WITHOUT_SAS", "info", "learn", `${sourceSummary.withoutSas} source URL(s) carry no SAS. A directly accessible public audio URL can work without a SAS. For private Blob sources, check the trusted Azure services setup with the Speech resource's system-assigned identity, Storage Blob Data Reader and the resource-instance rule.`);
+
+  const destination = hasPropertiesDest
+    ? (raw.destinationContainerUrl !== undefined ? "both" : "properties")
+    : raw.destinationContainerUrl !== undefined ? "root" : dest !== undefined ? "properties" : "none";
+  if (typeof dest === "string") {
+    const d = sasSummary(dest, now);
+    if (!d.parsed) add("DESTINATION_UNPARSED", "warning", "tool", "properties.destinationContainerUrl could not be parsed.");
+    else {
+      if (!d.hasSas) add("DESTINATION_NEEDS_AD_HOC_SAS", "warning", "learn", "destinationContainerUrl supports only an ad hoc SAS URI; trusted Azure services are not supported for it (use bring-your-own-storage instead).");
+      if (d.storedPolicy) add("DESTINATION_STORED_POLICY_SAS", "warning", "learn", "destinationContainerUrl does not support access-policy-based SAS (si=).");
+      if (d.hasSas && !d.permissions.includes("w")) add("DESTINATION_SAS_NO_WRITE", "error", "learn", "Learn requires a writable destination container; a destination SAS without write (w) fails submit with 400 InvalidPayload (missing Write permission).");
+      if (d.hoursLeft !== undefined && d.hoursLeft < 24) add("DESTINATION_SAS_SHORT_LIFETIME", "warning", "learn", "The destination SAS expires within 24 hours; jobs can take up to 24 hours to complete at peak.");
+    }
+    add("DESTINATION_STORAGE_FIREWALL", "info", "learn", "Learn: the destination storage account must allow all external traffic.");
+  } else if (destination === "none") {
+    add("RESULTS_IN_MICROSOFT_STORAGE", "info", "learn", "No destination container: results are stored by the service and deleted with the transcription when timeToLiveHours passes or the job is deleted. Download them before then.");
+  }
+  if (raw.model !== undefined && raw.model !== null) {
+    add("MODEL_EXPIRY_CHECK", "info", "learn", "A model is set. If its transcriptionDateTime has passed, submit fails (400 ModelDeprecated). Check deprecationDates with GET /speechtotext/models/{id} (or models/base/{id}), or omit model to use the latest base model.");
+    if (props?.languageIdentification !== undefined) {
+      add("LANGUAGE_ID_WITH_CUSTOM_MODEL", "warning", "learn", "Learn: batch transcription only supports languageIdentification for default base models; specifying both languageIdentification and a custom model falls back to base models.");
+    }
+  }
+
+  return {
+    mode: "batch-transcription-request",
+    status: statusOf(findings),
+    batchTranscriptionRequest: {
+      locale: typeof raw.locale === "string" && raw.locale ? "present" : "missing",
+      displayName: typeof raw.displayName === "string" && raw.displayName.trim() ? "present" : "missing",
+      contentSource: urls && container ? "both" : urls ? "contentUrls" : container ? "contentContainerUrl" : "none",
+      sources: sourceSummary,
+      destination,
+      timeToLiveHours: Number.isInteger(ttl) ? ttl : ttl === undefined ? "missing" : "invalid",
+      model: raw.model !== undefined && raw.model !== null ? "present" : "absent",
+    },
+    findings,
+    verify: "Submit and expect 201 Created. For a Succeeded job with a configured destination, collect all pages of GET .../transcriptions/{id}/files and rerun in batch-transcription-files mode with --storage-account and --storage-container. Require resultDestination.status=verified, which is judged from the contentUrl of each Transcription entry (not the report URL); an empty, partial or unparseable list cannot confirm the destination. Then confirm the blobs exist in your container.",
+  };
+}
+
+// A failed GET on a batch transcription: {status, path, body, facts{createdOnThisResource, deletedByCaller,
+// reachedTerminalState, timeToLiveElapsed}} where each fact is true, false or null (unknown). Paths and IDs are not echoed.
+export function inspectBatchLookup(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("INVALID_BATCH_JSON");
+  const findings = [];
+  const add = (code, severity, basis, detail) => findings.push({ code, severity, basis, detail });
+  const status = Number(raw.status);
+  let path = "";
+  let query = "";
+  if (typeof raw.path === "string") {
+    try {
+      const u = new URL(raw.path, "https://placeholder.invalid");
+      path = u.pathname;
+      query = u.search;
+    } catch {
+      path = "";
+    }
+  }
+  const err = raw.body?.error ?? raw.body ?? {};
+  const code = typeof err.code === "string" || typeof err.code === "number" ? String(err.code) : "";
+  const message = typeof err.message === "string" ? err.message : "";
+  const facts = raw.facts && typeof raw.facts === "object" ? raw.facts : {};
+  const fact = (k) => (facts[k] === true ? true : facts[k] === false ? false : null);
+  let classification = "other";
+  let steps;
+
+  if (status === 404 && (code === "404" || /resource not found/i.test(message))) {
+    classification = "route-miss";
+    add("ROUTE_MISS", "warning", "diagnostic", "The gateway matched no operation (body code \"404\", Resource not found): the path, method or api-version is wrong, not the transcription ID.");
+    if (/\/speechtotext\/(?:v[^/]+\/)?transcription\//i.test(path)) add("SINGULAR_ROUTE", "warning", "learn", "Use /speechtotext/transcriptions/{id} (plural).");
+    if (/^\/speechtotext\//i.test(path) && !/^\/speechtotext\/v\d/i.test(path) && !/(?:^|[?&])api-version=/i.test(query)) add("API_VERSION_MISSING", "warning", "learn", "Add ?api-version=2025-10-15.");
+    if (/^\/(stt|tts)\/speechtotext\//i.test(path)) add("SERVICE_PREFIX_ON_REST_PATH", "warning", "learn", "Remove the /stt or /tts prefix; batch paths only change the host on a custom domain.");
+  } else if (status === 404 && /^notfound$/i.test(code)) {
+    classification = "entity-not-found";
+    const resource = fact("createdOnThisResource");
+    const deleted = fact("deletedByCaller");
+    const terminal = fact("reachedTerminalState");
+    const ttl = fact("timeToLiveElapsed");
+    const state = (v, establishedWhen) => (v === null ? "unknown" : v === establishedWhen ? "established" : "contradicted");
+    steps = [
+      { step: "different-resource-region-or-key", state: state(resource, false), question: "Was the transcription created on this same resource, region and key?" },
+      { step: "deleted-by-caller", state: state(deleted, true), question: "Did your code or a cleanup job call DELETE on this ID before the lookup?" },
+    ];
+    const othersRuledOut = resource === true && deleted === false && terminal === true;
+    steps.push({ step: "time-to-live-elapsed", state: ttl === false || terminal === false ? "contradicted" : ttl === true && othersRuledOut ? "established" : "unknown", question: "Had the job reached Succeeded or Failed and had timeToLiveHours passed since completion? Only conclude this after the causes above are ruled out (jobs still queued or Running remain retrievable)." });
+    const first = steps.find((s) => s.state === "established");
+    add("ENTITY_NOT_FOUND", "warning", "diagnostic", first
+      ? `The route is valid but this resource has no transcription with that ID. Most likely cause from your facts: ${first.step}.`
+      : "The route is valid but this resource has no transcription with that ID. Check, in order: created on another resource, region or key (or a wrong/truncated ID); deleted by your code. Conclude that time to live elapsed only after those are ruled out and only for a job that reached Succeeded or Failed (queued or Running jobs remain retrievable).");
+  } else if (status === 401 && /wrong api endpoint|invalid subscription key/i.test(message)) {
+    classification = "auth-or-endpoint-error";
+    add("AUTH_OR_ENDPOINT_ERROR", "warning", "diagnostic", "This generic 401 does not distinguish between an invalid or rotated subscription key, a key sent to the wrong resource or region endpoint, and a resource with disableLocalAuth: true. Check the credential, verify the endpoint belongs to the creating resource, and inspect properties.disableLocalAuth (use Microsoft Entra ID authentication when local auth is disabled).");
+  } else if (status === 400 && /use api version/i.test(message)) {
+    classification = "api-version-mismatch";
+    add("API_VERSION_MISMATCH", "warning", "diagnostic", "The transcription was created with a newer api-version; read it with the api-version named in the message.");
+  } else {
+    add("NOT_A_KNOWN_LOOKUP_FAILURE", "info", "tool", "No lookup rule matched this status and body.");
+  }
+  return {
+    mode: "batch-transcription-lookup",
+    status: statusOf(findings),
+    batchTranscriptionLookup: { httpStatus: Number.isFinite(status) ? status : "unknown", errorCode: SAFE_CODE.test(code) ? code : "unknown", classification, ...(steps ? { steps } : {}) },
+    findings,
+    verify: classification === "route-miss"
+      ? "Repeat the GET as /speechtotext/transcriptions/{id}?api-version=2025-10-15 and expect 200, or 404 NotFound if the ID itself is missing."
+      : classification === "entity-not-found"
+        ? "Repeat the GET with the endpoint and key of the resource that created the job and expect 200; if it is still NotFound, check your job records for a DELETE or the completion time plus timeToLiveHours."
+        : classification === "auth-or-endpoint-error"
+          ? "Verify the key, the creating resource's endpoint and disableLocalAuth (switch to Microsoft Entra ID if local auth is disabled), then repeat the GET and expect 200."
+          : "Repeat the GET after the change and expect 200.",
+  };
+}
+
+function isBlobContainerName(name) {
+  return typeof name === "string" && !name.includes("--")
+    && /^(?:[a-z0-9][a-z0-9-]{1,61}[a-z0-9]|\$(?:root|web|logs))$/.test(name);
+}
+
+function blobLocation(value) {
+  try {
+    const url = new URL(value);
+    const host = /^([a-z0-9]{3,24})\.blob\.core\.(?:windows\.net|usgovcloudapi\.net|chinacloudapi\.cn)$/.exec(url.hostname);
+    const [, encodedContainer, ...blobPath] = url.pathname.split("/");
+    const container = decodeURIComponent(encodedContainer ?? "");
+    if (url.protocol === "https:" && host && isBlobContainerName(container) && blobPath.some(Boolean))
+      return { account: host[1], container };
+  } catch {
+    // Not a recognizable Blob URL; caller reports an unverified result.
+  }
+  return undefined;
+}
+
+function inspectBatchJson(raw, mode, { storageAccount, storageContainer } = {}) {
   const findings = [];
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new Error("INVALID_BATCH_JSON");
@@ -228,8 +454,17 @@ function inspectBatchJson(raw, mode) {
   if (isReport) {
     const details = Array.isArray(raw.details) ? raw.details : [];
     let failedDetails = 0;
+    const errorKinds = {};
     for (const d of details) {
-      if (d && typeof d === "object" && d.status === "Failed") failedDetails += 1;
+      if (d && typeof d === "object" && d.status === "Failed") {
+        failedDetails += 1;
+        const kind = typeof d.errorKind === "string" && SAFE_CODE.test(d.errorKind) ? d.errorKind : "unspecified";
+        errorKinds[kind] = (errorKinds[kind] ?? 0) + 1;
+      }
+    }
+    for (const [kind, count] of Object.entries(errorKinds)) {
+      const hint = ERROR_KIND_HINTS[kind];
+      if (hint) findings.push({ code: `FILE_ERROR_${kind}`, severity: "info", basis: "diagnostic", detail: `${count} file(s): ${hint}` });
     }
     const failed = Number.isInteger(raw.failedTranscriptionsCount)
       ? Math.max(raw.failedTranscriptionsCount, failedDetails)
@@ -257,6 +492,7 @@ function inspectBatchJson(raw, mode) {
         ...(succeeded !== undefined ? { successfulTranscriptionsCount: succeeded } : {}),
         failedTranscriptionsCount: failed,
         detailEntries: details.length,
+        ...(Object.keys(errorKinds).length ? { failedErrorKinds: errorKinds } : {}),
       },
       findings,
     };
@@ -282,6 +518,30 @@ function inspectBatchJson(raw, mode) {
     kindCounts[kind] = (kindCounts[kind] ?? 0) + 1;
   }
   const reportListed = (kindCounts.TranscriptionReport ?? 0) > 0;
+  let resultDestination;
+  if (storageAccount && storageContainer) {
+    const counts = { matched: 0, mismatched: 0, unparsed: 0 };
+    for (const item of values) {
+      if (item?.kind !== "Transcription") continue;
+      const location = blobLocation(item.links?.contentUrl);
+      if (!location) counts.unparsed += 1;
+      else if (location.account === storageAccount && location.container === storageContainer) counts.matched += 1;
+      else counts.mismatched += 1;
+    }
+    const incomplete = hasNextLink || counts.unparsed > 0 || counts.matched + counts.mismatched === 0;
+    resultDestination = { status: incomplete ? "unknown" : counts.mismatched ? "mismatch" : "verified", ...counts };
+    if (counts.mismatched) {
+      findings.push({
+        code: "RESULTS_NOT_IN_YOUR_STORAGE",
+        severity: "warning",
+        basis: "tool",
+        detail: `${counts.mismatched} transcription URL(s) point to a different Blob account or container. Check the expected names and properties.destinationContainerUrl in the submit body.`,
+      });
+    }
+    if (incomplete) findings.push({ code: "RESULT_DESTINATION_UNVERIFIED", severity: "warning", basis: "tool", detail: "Verification requires a complete list with at least one transcription result and recognizable Blob URLs for all results. Follow pagination and check blobs directly if the endpoint is not a standard Blob hostname." });
+  } else {
+    findings.push({ code: "STORAGE_ACCOUNT_NOT_COMPARED", severity: "info", basis: "tool", detail: "Pass both --storage-account and --storage-container to compare result URLs with the expected destination." });
+  }
 
   if (hasNextLink) {
     findings.push({
@@ -312,12 +572,13 @@ function inspectBatchJson(raw, mode) {
       kindCounts,
       transcriptionResultFiles: kindCounts.Transcription ?? 0,
       transcriptionReportListed: reportListed,
+      ...(resultDestination ? { resultDestination } : {}),
     },
     findings,
   };
 }
 
-export async function inspectSpeechAudio({ file, mode = "realtime-sdk" } = {}) {
+export async function inspectSpeechAudio({ file, mode = "realtime-sdk", storageAccount, storageContainer, now } = {}) {
   if (!file) throw new Error("MISSING_INPUT");
   const normalizedMode = String(mode).toLowerCase();
   if (!MODES.has(normalizedMode)) throw new Error("INVALID_MODE");
@@ -336,10 +597,12 @@ export async function inspectSpeechAudio({ file, mode = "realtime-sdk" } = {}) {
     info = await handle.stat();
     if (!info.isFile()) throw new Error("NOT_A_FILE");
 
-    if (normalizedMode === "batch-transcription-files" || normalizedMode === "batch-synthesis-job") {
+    if (JSON_MODES.has(normalizedMode)) {
       if (info.size > MAX_JSON_BYTES) throw new Error("INPUT_TOO_LARGE");
-      const parsed = JSON.parse(await handle.readFile("utf8"));
-      return inspectBatchJson(parsed, normalizedMode);
+      const parsed = JSON.parse(decodeJsonText(await handle.readFile()));
+      if (normalizedMode === "batch-transcription-request") return inspectBatchRequest(parsed, now ?? Date.now());
+      if (normalizedMode === "batch-transcription-lookup") return inspectBatchLookup(parsed);
+      return inspectBatchJson(parsed, normalizedMode, { storageAccount, storageContainer });
     }
 
     parsedAudio = await detectAudioContainer(handle, info.size);
@@ -477,22 +740,34 @@ export async function inspectSpeechAudio({ file, mode = "realtime-sdk" } = {}) {
   };
 }
 
+// Accept PowerShell-style flags without changing option values.
+const KNOWN_FLAGS = new Set(["--help", "--file", "--mode", "--storage-account", "--storage-container"]);
+const normalizeFlag = (a) => (/^-[A-Za-z][A-Za-z-]+$/.test(a) ? `--${a.slice(1).replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}` : a);
+const isKnownFlag = (a) => a === "-h" || KNOWN_FLAGS.has(normalizeFlag(a));
 function parseCli(argv) {
   const opts = { mode: "realtime-sdk" };
   for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
+    const arg = normalizeFlag(argv[i]);
     if (arg === "--help" || arg === "-h") return { help: true };
     if (arg === "--file") {
-      if (!argv[i + 1] || argv[i + 1].startsWith("-")) throw new Error("USAGE");
+      if (!argv[i + 1] || isKnownFlag(argv[i + 1])) throw new Error("USAGE");
       opts.file = resolve(argv[++i]);
     } else if (arg === "--mode") {
-      if (!argv[i + 1] || argv[i + 1].startsWith("-")) throw new Error("USAGE");
+      if (!argv[i + 1] || isKnownFlag(argv[i + 1])) throw new Error("USAGE");
       opts.mode = argv[++i];
+    } else if (arg === "--storage-account") {
+      if (!argv[i + 1] || !/^[a-z0-9]{3,24}$/.test(argv[i + 1])) throw new Error("USAGE");
+      opts.storageAccount = argv[++i];
+    } else if (arg === "--storage-container") {
+      if (!isBlobContainerName(argv[i + 1])) throw new Error("USAGE");
+      opts.storageContainer = argv[++i];
     } else {
       throw new Error("USAGE");
     }
   }
   if (!opts.file || !MODES.has(String(opts.mode).toLowerCase())) throw new Error("USAGE");
+  if ((opts.storageAccount || opts.storageContainer) &&
+      (!opts.storageAccount || !opts.storageContainer || opts.mode.toLowerCase() !== "batch-transcription-files")) throw new Error("USAGE");
   return opts;
 }
 
