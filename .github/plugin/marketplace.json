@@ -273,6 +273,17 @@
       },
       "homepage": "https://github.com/microsoft/github-copilot-for-azure",
       "repository": "https://github.com/microsoft/github-copilot-for-azure"
+    },
+    {
+      "name": "azure-support",
+      "source": "./.github/plugins/azure-support",
+      "description": "Structured Azure support sessions: outage checks, platform-signal checklist, escalation decision, and approved support requests.",
+      "author": {
+        "name": "Microsoft",
+        "url": "https://www.microsoft.com"
+      },
+      "homepage": "https://github.com/microsoft/github-copilot-for-azure",
+      "repository": "https://github.com/microsoft/github-copilot-for-azure"
     }
   ]
 }

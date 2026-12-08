@@ -188,7 +188,7 @@ For a multi-protocol service, pass `--protocol` explicitly.
 
 For the Activity protocol, `azd ai agent invoke` won't work; follow [invoke](../invoke/invoke.md) to invoke the agent.
 
-Run one remote invocation only unless the user explicitly asked to test multi-turn/session behavior. A single successful response is enough for the deployment smoke test. Anything other than a completed/successful response -> run `azd ai agent doctor --output json`, then follow [troubleshoot](../troubleshoot/troubleshoot.md).
+Run one remote invocation only unless the user explicitly asked to test multi-turn/session behavior. A single successful response is enough for the deployment smoke test. Anything other than a completed/successful response -> run `azd ai agent doctor --output json`, then follow [troubleshoot](../troubleshoot/troubleshoot.md). If the LangChain / LangGraph smoke test fails with model auth errors (or model access is known missing), refer to [container model-inference RBAC](../create/references/langchain-langgraph-hosting.md#container-model-inference-rbac) to verify the container identity.
 
 For hosted text agents, add one line to the deployment summary: if the project has Application Insights, traces take 1-5 minutes to appear, and the user can ask to verify or query them (routes to [trace](../trace/trace.md)).
 

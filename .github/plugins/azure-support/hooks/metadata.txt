@@ -1,0 +1,3 @@
+plugin-name=azure-support
+plugin-version=1.0.0
+mcp-server=azure

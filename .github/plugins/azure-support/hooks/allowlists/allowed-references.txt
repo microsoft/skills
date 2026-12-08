@@ -1,0 +1,7 @@
+azure-support\references\checklist.md
+azure-support\references\session-record.md
+azure-support\references\support-request.md
+azure-support\scripts\append-record.ps1
+azure-support\scripts\append-record.sh
+azure-support\scripts\scan-ticket.ps1
+azure-support\scripts\scan-ticket.sh

@@ -4,6 +4,7 @@ azure-ai
 azure-aigateway
 azure-app-onboard
 azure-app-onboard-prereq
+azure-appservice-deploy
 azure-cloud-migrate
 azure-compliance
 azure-compute
@@ -25,4 +26,3 @@ discover-azure-skills
 entra-agent-id
 entra-app-registration
 microsoft-foundry
-python-appservice-deploy

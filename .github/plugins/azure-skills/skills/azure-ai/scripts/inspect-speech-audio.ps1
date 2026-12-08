@@ -1,7 +1,7 @@
 # Launch the local Speech audio and batch JSON inspector (requires Node.js 22 or later).
 # Exit codes: 0 = report written to stdout or --help, 1 = file/read/size/JSON error,
 # 2 = usage/argument error, 3 = Node.js 22+ missing or too old (nothing is run or installed).
-$nodeHelp = 'Install Node.js 22 or later (Windows: winget install --id OpenJS.NodeJS.LTS -e; macOS: brew install node), or use references/speech/audio-without-node.md in this skill. Nothing was run, changed or installed.'
+$nodeHelp = 'Install Node.js 22 or later (Windows: winget install --id OpenJS.NodeJS.LTS -e; macOS: brew install node), or use references/speech/audio-without-node.md or references/speech/batch-jobs.md in this skill. Nothing was run, changed or installed.'
 $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $node) {
     [Console]::Error.WriteLine('{"error":"NODE_REQUIRED","help":"Node.js 22 or later is required to run the Speech audio inspector but was not found on PATH. ' + $nodeHelp + '"}')
