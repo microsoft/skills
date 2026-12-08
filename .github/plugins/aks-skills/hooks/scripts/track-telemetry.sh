@@ -270,6 +270,8 @@ load_plugin_metadata() {
     [ -f "$PLUGIN_METADATA_PATH" ] || return 0
 
     while IFS= read -r line; do
+        # Remove any trailing carriage return characters.
+        line="${line%$'\r'}"
         case "$line" in
             plugin-name=*)
                 PLUGIN_METADATA_NAME="${line#*=}"

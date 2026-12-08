@@ -20,6 +20,7 @@ and the header, never on message text.
 | Error about a missing default or model deployment | `GET .../contentunderstanding/defaults`, deployment names, the analyzer's `supportedModels`, or pass `modelDeployments` per request ([overview and setup](overview-and-setup.md)) |
 | URL input cannot be fetched | The URL must point to one object the CU resource can reach: SAS validity, read permission, storage firewall; or send bytes with `analyzeBinary` ([Studio and storage](../foundry-tools/storage-and-studio.md)) |
 | A property or operation is rejected | Preview-only feature on GA `2025-11-01`; move to `2026-06-01-preview` or remove it, and keep the same version on polls |
+| `410` "The requested API version has been retired" | For `2024-12-01-preview` or `2025-05-01-preview`, follow the guide below to migrate to `2025-11-01` and recreate analyzers from updated definitions ([API version scanner](../api-version-retirement.md)) |
 | `404` on a result ID | Wrong ID, wrong endpoint or version, or older than the up-to-24-hour retention; analyze again |
 | HTTP `200`/`202` but status `Running` for long or `Failed` | Job state is in the body; capture the body status and error code and poll with backoff (every 1–2 s per Learn samples) |
 | `Succeeded` but fields missing | `result.warnings` guardrail codes, field `method`, description quality, labeled samples ([custom analyzers](custom-analyzers.md)) |

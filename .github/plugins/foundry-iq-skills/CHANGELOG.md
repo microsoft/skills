@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.8
+
+- fix(foundry-iq): preserve plugin bytes on Windows checkout ([#3614](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3614))
+
+## 0.3.7
+
+- fix: extend telemetry hook timeouts ([#3613](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3613))
+
+## 0.3.6
+
+- fix: normalize CRLF telemetry metadata ([#3596](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3596))
+
+## 0.3.5
+
+- fix: limit telemetry hook execution to 10 seconds ([#3597](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3597))
+
+## 0.3.4
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.12 ([#3580](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3580))
+
+## 0.3.3
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.10 ([#3574](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3574))
+
 ## 0.3.2
 
 - fix: identify GitHub Copilot app in telemetry ([#3542](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3542))
