@@ -4,7 +4,7 @@ description: "Run a structured Azure support session: check Service Health and R
 license: MIT
 metadata:
   author: Microsoft
-  version: "1.0.1"
+  version: "1.0.3"
 ---
 
 # Azure Support
@@ -103,7 +103,16 @@ Follow [support-request.md](references/support-request.md):
 4. Show the **exact title, text, severity, classification, and contact details** prominently; get explicit approval.
 5. File it with the Azure MCP `arm` tool (`create_or_update_resource` on `Microsoft.Support/supportTickets`) and give the user the support request number. If filing fails, show the error and help fix it; never change the approved content without a new scan and approval.
 
-If a record is kept, set the outcome in it: `resolved-verified`, `resolved-unverified`, `escalated`, or `inconclusive`.
+### Step 8 — Close
+
+End every session with one outcome, after any escalation offer is settled, whether or not a record is kept. Read that outcome's file and follow it:
+
+| Outcome | When |
+|---------|------|
+| [`resolved-verified`](references/outcomes/resolved-verified.md) | A fix was applied and a check confirmed it |
+| [`resolved-unverified`](references/outcomes/resolved-unverified.md) | The user has a fix or an answer that no check has confirmed yet |
+| [`escalated`](references/outcomes/escalated.md) | A support request was filed, or the user took the approved text to the portal |
+| [`inconclusive`](references/outcomes/inconclusive.md) | The session ended with neither a fix nor a support request |
 
 ---
 

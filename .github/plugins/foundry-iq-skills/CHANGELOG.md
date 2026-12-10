@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.9
+
+- fix: narrow Cursor telemetry hook matcher ([#3595](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3595))
+
 ## 0.3.8
 
 - fix(foundry-iq): preserve plugin bytes on Windows checkout ([#3614](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3614))
