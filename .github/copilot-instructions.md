@@ -83,9 +83,7 @@ AGENTS.md                # Agent configuration template
 ├── workflows/           # GitHub Actions (daily doc updates)
 └── copilot-instructions.md
 
-docs/                    # Generated llms.txt files (daily workflow) - GitHub Pages hosted
-├── llms.txt             # Links + summaries
-└── llms-full.txt        # Full content
+docs/                    # Built site published to GitHub Pages
 
 skills/                  # Symlinks for backward compatibility
 ├── python/              # -> ../.github/skills/*-py

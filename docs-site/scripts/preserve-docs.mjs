@@ -18,8 +18,6 @@ const TEMP_DIR = join(__dirname, '.preserve-temp');
 
 // Files to preserve (relative to docs/)
 const PRESERVE_FILES = [
-  'llms.txt',
-  'llms-full.txt',
   '.nojekyll',
   'foundry-docs-manifest.json'
 ];

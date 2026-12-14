@@ -192,7 +192,4 @@ Search docs (current API) → Load skill (patterns) → Implement
 
 ### Stale Results from context7
 
-Context7 indexes are updated daily via GitHub Actions. For the freshest content:
-1. Check when workflow last ran: `.github/workflows/update-llms-txt.yml`
-2. For immediate updates, trigger workflow manually
-3. Fall back to `microsoft-docs` for authoritative current info
+Fall back to `microsoft-docs` for authoritative, current information if Context7 results are stale.
