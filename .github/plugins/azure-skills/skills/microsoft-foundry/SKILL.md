@@ -4,7 +4,7 @@ description: "Build, deploy, evaluate, optimize, fine-tune, and manage Microsoft
 license: MIT
 metadata:
   author: Microsoft
-  version: "1.2.40"
+  version: "1.2.42"
 ---
 
 # Microsoft Foundry Skill

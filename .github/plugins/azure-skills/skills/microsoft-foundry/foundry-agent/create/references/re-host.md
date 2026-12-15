@@ -13,6 +13,8 @@ Before asking, check the agent source root for `langgraph.json` or a direct `lan
 
 ## Step 2: Initialize and adapt
 
+For LangGraph re-hosting, clear the [checkpointer and store decisions](langchain-langgraph-hosting.md#checkpointer-and-store-inspection) before editing. Confirm unresolved deployment inputs before provisioning or deploying.
+
 For [configuration-only LangChain / LangGraph hosting](langchain-langgraph-hosting.md#zero-code-migration), use the linked recipe. If only local configuration was requested, stop there; defer unresolved project and model choices until deployment. Otherwise, if the azd project is not initialized for this agent, prepare the launcher and run the init command below with the existing source and `--entry-point foundry_host.py`, then merge the service settings before provisioning or deploying.
 
 To scaffold a Foundry agent project with existing agent codes, run:
@@ -35,19 +37,20 @@ For reference, here are some awesome samples for re-hosting scenarios:
 2. Re-host agents built with the OpenAI Agents SDK: https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/bring-your-own/responses/openai-agents-sdk
 3. Re-host agents built with the Claude Agent SDK: https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/bring-your-own/invocations/claude-agent-sdk
 
-If users use a Foundry model, you must wire the Foundry model to the agent.
+For LangGraph, follow the [per-client model and credential guidance](langchain-langgraph-hosting.md#model-wiring-and-tracing). For other apps, if users use a Foundry model, you must wire the Foundry model to the agent.
 
 Set `startupCommand` in `azure.yaml`.
 
-Once the agent is configured as a Foundry hosted agent, make the requested changes, return to [create-hosted](../create-hosted.md), and continue with Step 5.
+Once the agent is configured as a Foundry hosted agent, make the requested changes and continue at [Step 5 of create-hosted](../create-hosted.md#step-5----write-the-agent-instruction-file-required). For LangGraph re-hosts, use the per-client bindings above instead of the Step 4a new-agent scaffold checks.
 
 ## Step 3: Set azd env
 
 ```bash
 azd env set AZURE_SUBSCRIPTION_ID "<id>"
 azd env set AZURE_LOCATION "<region>"
-azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "<model name>"
 ```
+
+For a LangGraph re-host, set `AZURE_AI_MODEL_DEPLOYMENT_NAME` only when the app or its deployment configuration requires that variable. For other re-hosts, set it to the model deployment name.
 
 ## Foundry Model Reference
 
