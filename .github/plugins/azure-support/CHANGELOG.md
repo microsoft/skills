@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.3
+
+- feat: add a closing outcome step to the azure-support skill ([#3625](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3625))
+
+## 1.0.2
+
+- feat: name azure-support tickets with an azure-support- prefix ([#3624](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3624))
+
+## 1.0.1
+
+- misc: add Try it and Install sections to the azure-support README ([#3620](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3620))
+
 ## 1.0.0
 
 - feat: add azure-support plugin ([#3582](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3582))

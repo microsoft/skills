@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.147
+
+- fix: replace  dollar amounts in skill files ([#3589](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3589))
+
 ## 1.2.146
 
 - feat: consolidate Azure App Service deployment skills ([#3549](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3549))

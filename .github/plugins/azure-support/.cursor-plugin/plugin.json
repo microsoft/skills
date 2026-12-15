@@ -1,7 +1,7 @@
 {
   "name": "azure-support",
   "description": "Structured Azure support sessions: outage checks, platform-signal checklist, escalation decision, and approved support requests.",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "author": {
     "name": "Microsoft",
     "url": "https://www.microsoft.com"
