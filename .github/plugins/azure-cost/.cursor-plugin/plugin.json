@@ -1,7 +1,7 @@
 {
   "name": "azure-cost",
   "description": "Azure cost analysis, estimation, optimization, and governance workflows backed by Azure Resource Manager MCP.",
-  "version": "1.0.30",
+  "version": "1.0.31",
   "author": {
     "name": "Microsoft",
     "url": "https://www.microsoft.com"

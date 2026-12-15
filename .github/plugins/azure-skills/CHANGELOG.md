@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.149
+
+- fix: narrow Cursor telemetry hook matcher ([#3595](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3595))
+
+## 1.2.148
+
+- fix: update azure-storage Rust Blob SDK quick reference to 1.x ([#3611](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3611))
+
+## 1.2.147
+
+- fix: replace  dollar amounts in skill files ([#3589](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3589))
+
 ## 1.2.146
 
 - feat: consolidate Azure App Service deployment skills ([#3549](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3549))
