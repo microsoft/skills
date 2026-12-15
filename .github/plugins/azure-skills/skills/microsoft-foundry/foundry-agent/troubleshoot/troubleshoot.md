@@ -86,6 +86,8 @@ Hosted Agent logs are scoped to sessions. Use azd for session discovery and log 
 
 If no session exists, use `azd ai agent invoke` to trigger the Hosted Agent only when remote invocation is within the user's request.
 
+For LangGraph checkpoint state and virtual files, see [State inspection](../create/references/langchain-langgraph-production.md#state-inspection).
+
 ### Step 4: Discover Observability Connections
 
 List the project connections to find Application Insights or Azure Monitor resources using the Azure CLI command documented at:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.25
+
+- fix: narrow Cursor telemetry hook matcher ([#3595](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3595))
+
 ## 1.0.24
 
 - fix: extend telemetry hook timeouts ([#3613](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3613))
