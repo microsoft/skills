@@ -167,7 +167,7 @@ Every Azure SDK skill MUST include a `references/examples.md` file containing co
    - Show realistic parameter values (not just `"string"`)
    - Print or return results so the user sees output
    - Include inline comments only where behavior is non-obvious
-7. **Error Handling**: Try/catch with HTTP status code switching and service-specific exceptions
+7. **Error Handling**. Use the language’s error-handling conventions. Check returned errors in Go, handle `Result` in Rust, and catch SDK exceptions in languages that use them. Show how to handle HTTP status codes and service-specific errors when the SDK exposes them.
 8. **Complete Application Example**: A single end-to-end class/script using multiple operations together (create → use → cleanup)
 9. **Environment Variables**: Bash block listing all required env vars
 10. **Best Practices**: Numbered list (5-8 items) of SDK-specific guidance
