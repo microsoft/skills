@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.48
+
+- fix: restore Node dispatcher for Cursor telemetry hooks ([#3631](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3631))
+
+## 1.0.47
+
+- fix: narrow Cursor telemetry hook matcher ([#3595](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3595))
+
 ## 1.0.46
 
 - fix: extend telemetry hook timeouts ([#3613](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3613))
