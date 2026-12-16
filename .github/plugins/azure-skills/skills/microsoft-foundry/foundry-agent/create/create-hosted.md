@@ -300,6 +300,8 @@ Once local invocation succeeds, tell the user the agent is ready and ask if they
 
 ## Expected env-var fingerprint (post-provision)
 
+For LangGraph re-hosts, use the [re-host environment setup](references/re-host.md#step-3-set-azd-env) and the [local-run](references/local-run.md) or [deployment](../deploy/deploy.md) environment checks instead of this scaffold fingerprint.
+
 After `azd provision` completes for an `azd ai agent`-scaffolded project (default Basic Agent Setup), `azd env get-values` should show this canonical state. Verify before debugging deployment or runtime issues.
 
 | Variable | Expected value | Notes |
