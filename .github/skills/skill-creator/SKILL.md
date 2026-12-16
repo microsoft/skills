@@ -148,6 +148,40 @@ Decide what goes in SKILL.md vs. `/references/` using these signals:
 
 ---
 
+### Reference File: references/examples.md (Required for all SDK skills)
+
+Every Azure SDK skill MUST include a `references/examples.md` file containing complete, runnable code examples. This file supplements `SKILL.md` (which shows only the core workflow) with comprehensive coverage of all major SDK operations.
+
+**Structure — follow this exact order:**
+
+1. **Title**: `# <Azure Service> <Language> SDK - Examples`
+2. **One-line description**: `"Comprehensive code examples for the <SDK package> for <Language>."`
+3. **Table of Contents**: Markdown links to all H2 sections below
+4. **Dependency/Installation**: Full dependency block (Maven XML, pip, npm, NuGet, Cargo) — include BOM approach where available
+5. **Client Creation**. Give each supported authentication method its own H3 and follow the language-specific credential guidance below.
+   - Include service-specific credentials only when supported, such as an API key, shared key, or connection string.
+   - For SDKs that support Microsoft Entra ID, recommend the credential appropriate to the language and environment. Use `DefaultAzureCredential` only where the language guidance recommends it. For Rust, use `DeveloperToolsCredential` locally and `ManagedIdentityCredential` in production.
+   - Show the async client variant only if the SDK provides one.
+6. **Operation Sections** (one H2 per logical group): Complete, copy-paste-ready code for every major API operation the SDK exposes. Each example must:
+   - Import all required classes
+   - Show realistic parameter values (not just `"string"`)
+   - Print or return results so the user sees output
+   - Include inline comments only where behavior is non-obvious
+7. **Error Handling**. Use the language’s error-handling conventions. Check returned errors in Go, handle `Result` in Rust, and catch SDK exceptions in languages that use them. Show how to handle HTTP status codes and service-specific errors when the SDK exposes them.
+8. **Complete Application Example**: A single end-to-end class/script using multiple operations together (create → use → cleanup)
+9. **Environment Variables**: Bash block listing all required env vars
+10. **Best Practices**: Numbered list (5-8 items) of SDK-specific guidance
+
+**Rules:**
+
+- Use `---` horizontal rules between major sections
+- Every code block must be self-contained (copy-paste-runnable in isolation)
+- Do NOT truncate examples — show complete method bodies
+- Match the language idioms: Builder pattern (Java), async/await (TS/Python), `IDisposable` (C#), `Result<T>` (Rust)
+- Target 400-800 lines total — enough for comprehensive coverage without bloat
+
+---
+
 ### Core Workflow Discipline (REQUIRED)
 
 Every Azure SDK skill must clarify which workflow(s) it documents.
@@ -192,7 +226,7 @@ Follow this structure (based on existing Azure SDK skills):
 5. **Core Workflow** — Minimal viable example (per core workflow discipline above)
 6. **Feature Tables** — Clients, methods, tools
 7. **Best Practices** — Numbered list
-8. **Reference Links** — Table linking to `/references/*.md` (for Azure SDK skills, include `capabilities.md` + `non-hero-scenarios.md`)
+8. **Reference Links** — Table linking to `/references/*.md` (for Azure SDK skills, include `capabilities.md` + `non-hero-scenarios.md` + `examples.md`)
 
 ### Required Authentication & Lifecycle Callout (Python)
 
@@ -532,7 +566,7 @@ Add both items verbatim (adapted only for language/SDK specifics) as the **first
 
 ### Example Effective Skills (Benchmark Only Structure-Compliant Skills)
 
-**Only benchmark Azure SDK skills that already use the required `references/` layout** (`references/capabilities.md` plus `references/non-hero-scenarios.md`). Older skills that predate that structure can still be useful for style ideas, but do not mirror them directly until they are brought into compliance.
+**Only benchmark Azure SDK skills that already use the required `references/` layout** (`references/capabilities.md`, `references/non-hero-scenarios.md`, and `references/examples.md`). Older skills that predate that structure can still be useful for style ideas, but do not mirror them directly until they are brought into compliance.
 
 **A valid benchmark skill should**:
 
@@ -542,7 +576,7 @@ Add both items verbatim (adapted only for language/SDK specifics) as the **first
 4. Use tables for API summary (credential types, RBAC roles, client hierarchy)
 5. Link to official docs via `microsoft-docs` MCP instead of duplicating
 6. Move advanced patterns to `/references/`
-7. Include `references/capabilities.md` and `references/non-hero-scenarios.md`
+7. Include `references/capabilities.md`, `references/non-hero-scenarios.md`, and `references/examples.md`
 
 **Before writing your skill**: Apply the checklist above directly, then mirror only the structure patterns that fit your use case.
 
@@ -689,6 +723,7 @@ item = client.create_item(name="example", data={...})
 | -------------------------------------------------------------------- | ------------------------------------------------------ |
 | [references/capabilities.md](references/capabilities.md)             | Capability index (hero coverage + links to deep-dives) |
 | [references/non-hero-scenarios.md](references/non-hero-scenarios.md) | Concrete non-hero examples                             |
+| [references/examples.md](references/examples.md)                     | Comprehensive runnable code examples for all major operations |
 | [references/tools.md](references/tools.md)                           | Tool integrations                                      |
 | [references/streaming.md](references/streaming.md)                   | Event streaming patterns                               |
 ```
@@ -1091,6 +1126,7 @@ Before finalizing any regenerated skill:
 5. For Azure SDK skills, structure `references/` as:
    - `references/capabilities.md` as a concise index that records each hero scenario and where it is covered (`SKILL.md` or a bundled reference), plus links to deeper non-hero references, with no historical/migration narration.
    - `references/non-hero-scenarios.md` for concrete non-hero examples that are intentionally kept out of the main `SKILL.md`.
+   - `references/examples.md` for comprehensive, runnable code examples covering all major SDK operations.
    - Additional `references/*.md` files for specialized deep-dives (operation groups, tools, evaluator matrices, etc.).
 6. If the SDK has broad operation-group coverage (common in management SDKs), include an operation-group table and explicitly call out which groups are covered in snippets vs. referenced only.
 7. Never claim "full API surface" unless the skill genuinely demonstrates all major operation groups; otherwise state that the skill is optimized for hero workflows plus selected secondary scenarios.
@@ -1159,7 +1195,7 @@ ls .github/plugins/azure-sdk-python/skills/*/SKILL.md
 - Ensure `## Authentication & Lifecycle` starts with the required callout block (verbatim) when applicable.
 - Ensure every client example uses `with` / `async with` lifecycle patterns.
 - Ensure `## Best Practices` starts with the two required user-facing rules (or the documented variant for async-only/provider-pattern skills).
-- Ensure each regenerated Azure SDK Python skill has `references/capabilities.md` (index) and `references/non-hero-scenarios.md` (concrete non-hero examples).
+- Ensure each regenerated Azure SDK Python skill has `references/capabilities.md` (index), `references/non-hero-scenarios.md` (concrete non-hero examples), and `references/examples.md` (complete, runnable SDK examples).
 - Keep existing references/assets/scripts unless stale or incorrect.
 
 4. **Validate all regenerated Python skills**
@@ -1289,6 +1325,7 @@ Before completing a skill:
 - [ ] At least one high-value non-hero scenario is included when the SDK supports a distinct non-hero scenario (otherwise note that no distinct non-hero scenario applies)
 - [ ] For Azure SDK skills, `references/capabilities.md` indexes hero/non-hero coverage and links to dedicated non-hero docs
 - [ ] For Azure SDK skills, `references/non-hero-scenarios.md` contains concrete non-hero examples distinct from hero snippets
+- [ ] For Azure SDK skills, `references/examples.md` includes runnable examples for the major operations and uses supported authentication methods and client variants
 - [ ] For broad SDKs (especially management SDKs), operation-group coverage is explicit (covered in snippets vs. reference-only)
 - [ ] **(Python skills only) Best Practices section contains the two user-facing rules** (sync-or-async consistency + context managers for clients and async credentials), using the variant matched to the skill type
 - [ ] For Rust skills: `## Best Practices` starts with cargo dependency rule + `azure_core` direct-import rule
