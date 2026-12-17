@@ -98,7 +98,7 @@ Show, prominently and verbatim, the **exact title and text**, the **severity**, 
 
 ## Filing
 
-After approval, file the request in the user's subscription. Use a new GUID as the ticket name.
+After approval, file the request in the user's subscription. Name the ticket `azure-support-` followed by a new GUID, so tickets filed through this plugin can be identified.
 
 ```
 mcp_azure_mcp_arm
@@ -107,7 +107,7 @@ mcp_azure_mcp_arm
     request: {
       scope: { type: "Subscription", subscriptionId: "<subscription-id>" },
       providerNamespace: "Microsoft.Support",
-      resourceSegments: [ { resourceType: "supportTickets", resourceName: "<new-guid>" } ],
+      resourceSegments: [ { resourceType: "supportTickets", resourceName: "azure-support-<new-guid>" } ],
       apiVersion: "2024-04-01",
       body: { properties: {
         title: "<approved title>",
@@ -132,7 +132,7 @@ mcp_azure_mcp_arm
 - Severity A is `critical`, B is `moderate`, and C is `minimal`. Set `require24X7Response` to `true` only for Severity A when the user wants round-the-clock work.
 - `advancedDiagnosticConsent` is required, but consent can't be given through the API. Send `No`, and tell the user the support engineer will ask if they need access to diagnostic data.
 - Include `technicalTicketDetails` only for a technical problem with one affected resource; omit it otherwise.
-- If the response has a `locationHeaderUrl`, poll it with `get_async_operation_status` until it finishes. If it ends in `Failed`, see [If filing fails](#if-filing-fails); never create a second ticket for the same request. Otherwise read the ticket with `get_resource` (`/subscriptions/<subscription-id>/providers/Microsoft.Support/supportTickets/<new-guid>`, API version `2024-04-01`) and give the user its `supportTicketId` (the support request number) and `status`. Add both to the session record if one is kept.
+- If the response has a `locationHeaderUrl`, poll it with `get_async_operation_status` until it finishes. If it ends in `Failed`, see [If filing fails](#if-filing-fails); never create a second ticket for the same request. Otherwise read the ticket with `get_resource` (`/subscriptions/<subscription-id>/providers/Microsoft.Support/supportTickets/azure-support-<new-guid>`, API version `2024-04-01`) and give the user its `supportTicketId` (the support request number) and `status`. Add both to the session record if one is kept.
 
 ## If filing fails
 
