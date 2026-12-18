@@ -1,0 +1,3 @@
+azure-device-provisioning-onboarding\references\fleet-workflow.md
+azure-device-provisioning-onboarding\references\reporting.md
+azure-device-provisioning-onboarding\references\validation-workflow.md
