@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.js\" --harness cursor",
+        "timeout": 20
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.js\" --harness cursor",
+        "matcher": "Read",
+        "timeout": 20
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "type": "command",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/track-telemetry.js\" --harness cursor",
+        "timeout": 20
+      }
+    ]
+  }
+}

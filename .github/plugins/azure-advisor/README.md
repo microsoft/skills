@@ -49,7 +49,6 @@ From `tests`, run the same cases against both model families:
 
 ```powershell
 $env:VALLY_RUNNER_DISABLE_AZURE_MCP = "true"
-$env:VALLY_RUNNER_EXACT_SKILL = "true"
 npm run test:vally -- --plugin azure-advisor --skill azure-advisor-cost-optimization --tag parity=response-shape --model gpt-5.6-sol --runs 1 --workers 1 --threshold 1 --pass-rate 1 --require-pass
 npm run test:vally -- --plugin azure-advisor --skill azure-advisor-cost-optimization --tag parity=response-shape --model claude-sonnet-5 --runs 1 --workers 1 --threshold 1 --pass-rate 1 --require-pass
 ```

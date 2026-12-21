@@ -46,6 +46,8 @@ For generated insights, follow [Agent Insights](../insights/insights.md) directl
 
 For missing setup or a monitoring opt-out, use [best-effort tracing readiness](references/agent-tracing-setup.md); discovery/querying does not authorize repairs. To verify that a specific invocation produced a stored trace, use [fresh invocation verification](references/agent-tracing-verification.md), not older traces or setup status. Persist nonsecret resource IDs only, never new connection-string copies.
 
+For LangGraph hosted agents, see [Tracing and Entra ingestion](../create/references/langchain-langgraph-production.md#tracing-and-entra-ingestion) before changing instrumentation.
+
 | Metadata field | Purpose | Example |
 |----------------|---------|---------|
 | `environments.<env>.observability.applicationInsightsConnectionString` | Legacy read compatibility only; do not add new copies | Existing value, never display |
