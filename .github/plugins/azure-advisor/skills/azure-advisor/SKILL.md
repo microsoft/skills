@@ -4,7 +4,7 @@ description: "Use Azure Advisor. WHEN: \"show recommendations\", \"top Advisor a
 license: MIT
 metadata:
   author: Microsoft
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Azure Advisor
@@ -24,7 +24,7 @@ Prefer Azure Advisor MCP tools. Use their current schemas for parameters and lim
 | Complete, dismiss, postpone, or reactivate | `advisor_recommendation_update` |
 | Browse recommendation types | `advisor_metadata_list` |
 | Get one type by ID | `advisor_metadata_get` |
-| Fix or remediate a recommendation | `azure-advisor-actionability` skill; it owns remediation tool calls and safeguards |
+| Fix or remediate a recommendation, for one or more selected resources | `azure-advisor-actionability` skill; it owns remediation tool calls and safeguards |
 
 ## Workflow
 

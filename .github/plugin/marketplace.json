@@ -284,6 +284,17 @@
       },
       "homepage": "https://github.com/microsoft/github-copilot-for-azure",
       "repository": "https://github.com/microsoft/github-copilot-for-azure"
+    },
+    {
+      "name": "azure-device-provisioning",
+      "source": "./.github/plugins/azure-device-provisioning",
+      "description": "Azure IoT Device Provisioning Service capabilities for device lifecycle workflows, including onboarding validation, enrollment readiness, and fleet assessment.",
+      "author": {
+        "name": "Microsoft",
+        "url": "https://www.microsoft.com"
+      },
+      "homepage": "https://github.com/microsoft/github-copilot-for-azure",
+      "repository": "https://github.com/microsoft/github-copilot-for-azure"
     }
   ]
 }
