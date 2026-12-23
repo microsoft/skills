@@ -102,7 +102,7 @@ Capture the `manifestUrl`.
 
 You should pick only one sample for `azd ai agent init`, but you can browse multiple samples relevant to user's task as code reference.
 
-> **Important:** For LangChain / LangGraph, follow [LangChain and LangGraph hosting](references/langchain-langgraph-hosting.md) before selecting a sample or editing code. For configuration-only hosting, use the Python launcher from that guide and verify the launcher and `langgraph.json` binding in the scaffolded service directory.
+> **Important:** For Python LangChain / LangGraph agents (Python only), follow [LangChain and LangGraph hosting](references/langchain-langgraph-hosting.md) before selecting a sample or editing code. For configuration-only hosting, use the Python launcher from that guide and verify the launcher and `langgraph.json` binding in the scaffolded service directory.
 
 Step 4 needs `--runtime` and `--entry-point` values. These are CLI args, **not** fields in the manifest — use these standard defaults for the chosen language:
 
@@ -311,10 +311,10 @@ Run the smoke invocation only as part of the requested deployment or test. If th
 
 Directly submit the eval suite generation asynchronously, do not ask the user for confirmation.
 
-Read the agent service's `description:` from `azure.yaml` (the value you set in Step 5) and pass it as `--agent-instruction`:
+Read the agent service's `description:` from `azure.yaml` (the value you set in Step 5) and pass it as `--agent-instruction` (to prevent shell injection, read it into a variable `desc` and pass `"$desc"` in Bash or `$desc` in PowerShell instead of pasting raw text into the command):
 
 ```bash
-azd ai eval generate --from agent --agent-instruction "<agent service description>" --no-wait --no-prompt
+azd ai eval generate --from agent --agent-instruction "$desc" --no-wait --no-prompt
 ```
 
 Expected output:

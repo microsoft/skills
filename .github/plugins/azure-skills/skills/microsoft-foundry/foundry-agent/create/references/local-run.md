@@ -2,12 +2,16 @@
 
 Use this when iterating on a hosted agent before deploying.
 
-> **Prerequisite:** Local run does NOT require `azd provision` or any deployed Azure infrastructure. The agent runs on your machine and calls the Foundry model endpoint directly using your local credentials (`DefaultAzureCredential` — falls back to `az login` / VS Code identity). You only need a `.env` file in the agent directory with:
+**External models in LangGraph:** Supply the existing provider variables in the shell that starts `azd ai agent run`. Use a source `.env` only if the app or launch command loads it; the LangGraph runner does not. Check presence without printing values. If the app uses only external models, skip the Foundry model prerequisites and go to [Prepare the local environment](#prepare-the-local-environment).
+
+When checking azd settings for local run, use `azd env get-values` unless this is a LangGraph re-host whose environment may contain provider secrets. In that case, use `azd env get-value <KEY>` only for the required nonsecret settings; never dump the environment.
+
+> **Prerequisite for Foundry model calls:** Local run does NOT require `azd provision` or any deployed agent infrastructure. The agent runs on your machine and calls the Foundry model endpoint directly using your local credentials (`DefaultAzureCredential` — falls back to `az login` / VS Code identity). You only need a `.env` file in the agent directory with:
 > ```env
 > FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
 > AZURE_AI_MODEL_DEPLOYMENT_NAME=<model-deployment-name>
 > ```
-> If you already ran `azd provision`, extract these from `azd env get-values`.
+> If you already ran `azd provision`, read these from the azd environment using the rule above.
 >
 > 🚦 **If no project endpoint is configured (not in the message, `azd env`, or `.env`) and the user hasn't asked to create one, stop and ask them to pick an existing project or confirm creating a new one — don't silently select or `azd provision` one.** Once they choose, follow [deploy.md Step 2](../../deploy/deploy.md#step-2----provision-azure-resources-one-time-per-env) to provision or resolve the project, then return here for local iteration before deploying the agent.
 >
@@ -15,8 +19,8 @@ Use this when iterating on a hosted agent before deploying.
 > ```bash
 > azd env set FOUNDRY_PROJECT_ENDPOINT "https://<account>.services.ai.azure.com/api/projects/<project>"
 > azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "<model-deployment-name>"
-> azd env get-values
 > ```
+> Verify the updated values using the same read rule.
 > A stale `AZURE_AI_MODEL_DEPLOYMENT_NAME` in `azd env` can make local run call the wrong deployment even when `.env` is correct, commonly surfacing as a Foundry responses API `404 Not Found`.
 
 ## Prepare the local environment
@@ -131,7 +135,7 @@ Prefer the named form when multiple agent services exist. Keep the unnamed form 
 
 Do not use `--output json` with invoke. The invoke command supports `default` and `raw` output only.
 
-Run one representative local invocation before deploying. If the local invocation returns a model `404` or wrong deployment error, check `azd env get-values` before changing code; stale azd env values are the most common cause.
+Run one representative local invocation before deploying. If it returns a model `404` or wrong deployment error, verify the azd endpoint and deployment settings using the read rule above before changing code; stale values are the most common cause.
 
 `--local` differs from a remote invoke in:
 
