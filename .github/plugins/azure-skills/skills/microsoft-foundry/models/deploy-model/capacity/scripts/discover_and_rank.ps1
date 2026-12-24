@@ -7,7 +7,8 @@
 .PARAMETER ModelVersion
     The model version (e.g., "2025-01-31")
 .PARAMETER MinCapacity
-    Minimum required capacity in K TPM units (default: 0, shows all)
+    Nonnegative minimum required capacity in K TPM units (default: 0).
+    A negative value exits with code 2 before calling Azure CLI.
 .EXAMPLE
     .\discover_and_rank.ps1 -ModelName o3-mini -ModelVersion 2025-01-31 -MinCapacity 200
 #>
@@ -16,6 +17,11 @@ param(
     [Parameter(Mandatory)][string]$ModelVersion,
     [int]$MinCapacity = 0
 )
+
+if ($MinCapacity -lt 0) {
+    Write-Error "MinCapacity must be a nonnegative integer." -ErrorAction Continue
+    exit 2
+}
 
 $ErrorActionPreference = "Stop"
 

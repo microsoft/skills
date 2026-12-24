@@ -55,7 +55,7 @@ Capture the selected sample's `manifestUrl`.
 
 You should pick only one sample for `azd ai agent init`, but you can browse multiple samples relevant to the user's task as code references.
 
-> **Important:** For LangChain / LangGraph, follow [LangChain and LangGraph hosting](references/langchain-langgraph-hosting.md) before selecting a sample or editing code. For configuration-only code deployment, pass the Python launcher filename from that guide as `--entry-point` and ensure the launcher exists in the scaffolded service directory.
+> **Important:** For Python LangChain / LangGraph agents (Python only), follow [LangChain and LangGraph hosting](references/langchain-langgraph-hosting.md) before selecting a sample or editing code. For configuration-only code deployment, pass the Python launcher filename from that guide as `--entry-point` and ensure the launcher exists in the scaffolded service directory.
 
 ## Workflow
 
@@ -299,6 +299,8 @@ Attach reusable behavioral guidelines (skills) to the agent via the toolbox. See
 Once local invocation succeeds, tell the user the agent is ready and ask if they want to deploy. Read [deploy/deploy.md](../deploy/deploy.md).
 
 ## Expected env-var fingerprint (post-provision)
+
+For LangGraph re-hosts, use the [re-host environment setup](references/re-host.md#step-3-set-azd-env) and the [local-run](references/local-run.md) or [deployment](../deploy/deploy.md) environment checks instead of this scaffold fingerprint.
 
 After `azd provision` completes for an `azd ai agent`-scaffolded project (default Basic Agent Setup), `azd env get-values` should show this canonical state. Verify before debugging deployment or runtime issues.
 
