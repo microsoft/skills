@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.2.157
+
+- fix: harden upgrade_bom XML parsing and require grader approval ([#3665](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3665))
+
+## 1.2.156
+
+- fix: pass Foundry capacity ranking inputs as data ([#3663](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3663))
+
+## 1.2.155
+
+- fix: update Azure SQL deployment scripts ([#3652](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3652))
+
+## 1.2.154
+
+- fix: align LangGraph hosting tracing and dependency guidance in microsoft-foundry ([#3642](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3642))
+
+## 1.2.153
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.14 ([#3599](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3599))
+
+## 1.2.152
+
+- fix: restore Node dispatcher for Cursor telemetry hooks ([#3631](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3631))
+
+## 1.2.151
+
+- fix: prevent shell injection in microsoft-foundry eval generate guidance ([#3605](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3605))
+
+## 1.2.150
+
+- feat: add LangGraph re-host preservation, HITL, and production guidance ([#3629](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3629))
+
+## 1.2.149
+
+- fix: narrow Cursor telemetry hook matcher ([#3595](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3595))
+
+## 1.2.148
+
+- fix: update azure-storage Rust Blob SDK quick reference to 1.x ([#3611](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3611))
+
+## 1.2.147
+
+- fix: replace  dollar amounts in skill files ([#3589](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3589))
+
 ## 1.2.146
 
 - feat: consolidate Azure App Service deployment skills ([#3549](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3549))

@@ -468,6 +468,22 @@
       "resiliencyagent_servicegroup_manage",
       "resiliencyagent_usageplan_get",
       "resiliencyagent_usageplan_manage"
+    ],
+    "4.0.0-beta.14": [
+      "deviceprovisioning_onboarding_status",
+      "resiliencyagent_dataresiliency_generate",
+      "resiliencyagent_dataresiliency_get",
+      "resiliencyagent_dataresiliency_manage",
+      "resiliencyagent_discovery_execute",
+      "resiliencyagent_discovery_get",
+      "resiliencyagent_discovery_manage",
+      "resiliencyagent_drills_get",
+      "resiliencyagent_drills_manage",
+      "resiliencyagent_recoveryplans_get",
+      "resiliencyagent_recoveryplans_manage",
+      "resiliencyagent_zonalresiliency_generate",
+      "resiliencyagent_zonalresiliency_get",
+      "resiliencyagent_zonalresiliency_manage"
     ]
   },
   "areas": {

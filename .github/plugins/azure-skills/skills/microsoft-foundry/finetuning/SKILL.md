@@ -76,6 +76,7 @@ Use this sub-skill when the user asks about:
 3. **Calibrate RFT graders** — target 25-50% failure rate on the base model
 4. **Evaluate checkpoints** — don't blindly deploy the final one
 5. **Measure token cost** alongside accuracy when comparing models
+6. **Approve graders before calibrating** — `scripts/calibrate_grader.py` executes the `--grader` file as Python with the user's permissions. Before running it, show the grader path, confirm the user wrote or reviewed that file, and get explicit approval. Never run a downloaded or unreviewed grader.
 
 ## Quick Reference
 
