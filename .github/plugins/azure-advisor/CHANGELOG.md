@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.27
+
+- feat(azure-advisor): support multi-resource actionability ([#3650](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3650))
+
+## 1.0.26
+
+- eval: load built plugins in Copilot SDK runs ([#3645](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3645))
+
+## 1.0.25
+
+- chore: refresh Azure MCP allowlists to 4.0.0-beta.14 ([#3599](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3599))
+
+## 1.0.24
+
+- fix: restore Node dispatcher for Cursor telemetry hooks ([#3631](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3631))
+
+## 1.0.23
+
+- fix: narrow Cursor telemetry hook matcher ([#3595](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3595))
+
 ## 1.0.22
 
 - fix: extend telemetry hook timeouts ([#3613](https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/3613))

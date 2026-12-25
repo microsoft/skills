@@ -205,7 +205,9 @@ def build_parser():
                         help="Azure AI project endpoint")
     parser.add_argument("--model", required=True, help="Base model deployment name to calibrate against")
     parser.add_argument("--data", required=True, help="Path to training or validation JSONL file")
-    parser.add_argument("--grader", required=True, help="Path to Python grader file (must define grade(sample, item))")
+    parser.add_argument("--grader", required=True,
+                        help="Path to Python grader file (must define grade(sample, item)). "
+                             "Executed as Python: only use a file you wrote or reviewed.")
     parser.add_argument("--n", type=int, default=30, help="Number of examples to evaluate (default: 30)")
     parser.add_argument("--tools", default=None,
                         help="Tool schemas as JSON array (for tool-calling models). Pass as a JSON string.")

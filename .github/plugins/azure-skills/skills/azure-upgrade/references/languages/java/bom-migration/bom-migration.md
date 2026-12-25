@@ -36,7 +36,7 @@ python3 ./references/languages/java/scripts/upgrade_bom.py --get-latest-version
 # or: python ./references/languages/java/scripts/upgrade_bom.py --get-latest-version
 ```
 
-If Python is not available or the `--get-latest-version` command fails, fetch `https://raw.githubusercontent.com/Azure/azure-sdk-for-java/main/sdk/boms/azure-sdk-bom/pom.xml` directly and use the `<version>` value declared in that BOM `pom.xml`.
+If Python is not available or the `--get-latest-version` command fails, fetch `https://raw.githubusercontent.com/Azure/azure-sdk-for-java/main/sdk/boms/azure-sdk-bom/pom.xml` directly and use the `<version>` value declared in that BOM `pom.xml`. Exception: if the script reports `Refusing to parse BOM pom.xml` (over 5 MiB or containing a `<!DOCTYPE>`/`<!ENTITY>` declaration), do not use that document; stop and report the problem to the user.
 
 Do not continue until you have resolved that latest stable version explicitly. Add only that value to the plan's `Guidelines` section as `TARGET_AZURE_SDK_BOM_VERSION = <resolved-version>`.
 
