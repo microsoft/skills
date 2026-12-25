@@ -78,62 +78,15 @@ For deployments with Azure SQL Database and managed identity:
 
 ### Verify SQL Access
 
-> ⚠️ **Warning:** `az sql db query` requires the `rdbms-connect` extension: `az extension add --name rdbms-connect --yes`
-
-```bash
-# Load environment variables
-eval $(azd env get-values)
-
-# Check managed identity user exists in database
-az sql db query \
-  --server "$SQL_SERVER" \
-  --database "$SQL_DATABASE" \
-  --resource-group "$AZURE_RESOURCE_GROUP" \
-  --auth-mode ActiveDirectoryDefault \
-  --queries "SELECT name, type_desc FROM sys.database_principals WHERE type = 'E'"
-```
-
-**PowerShell:**
-```powershell
-# Load environment variables
-azd env get-values | ForEach-Object {
-    $name, $value = $_.Split('=', 2)
-    Set-Item "env:$name" $value
-}
-
-# Check managed identity user exists in database
-az sql db query `
-  --server $env:SQL_SERVER `
-  --database $env:SQL_DATABASE `
-  --resource-group $env:AZURE_RESOURCE_GROUP `
-  --auth-mode ActiveDirectoryDefault `
-  --queries "SELECT name, type_desc FROM sys.database_principals WHERE type = 'E'"
-```
-
-**Expected:** Should list the App Service or Container App managed identity.
+Use [SQL Managed Identity verification](sql-managed-identity.md#verification) to check that the App Service or Container App identity has its expected database roles.
 
 ### Verify Database Schema
 
-For EF Core applications:
+For EF Core applications, run this query in the same `sqlcmd` session:
 
-```bash
-# Check tables exist
-az sql db query \
-  --server "$SQL_SERVER" \
-  --database "$SQL_DATABASE" \
-  --resource-group "$AZURE_RESOURCE_GROUP" \
-  --auth-mode ActiveDirectoryDefault \
-  --queries "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE'"
-```
-
-**PowerShell:**
-```powershell
-az sql db query `
-  --server $env:SQL_SERVER `
-  --database $env:SQL_DATABASE `
-  --resource-group $env:AZURE_RESOURCE_GROUP `
-  --auth-mode ActiveDirectoryDefault `
-  --queries "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE'"
+```sql
+SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE';
+GO
 ```
 
 **Expected:** Should list application tables (not just `__EFMigrationsHistory`).

@@ -1,3 +1,3 @@
 plugin-name=azure-cost
-plugin-version=1.0.30
+plugin-version=1.0.33
 mcp-server=azure-resource-manager-mcp
