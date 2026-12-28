@@ -41,6 +41,8 @@ USE FOR: evaluate my agent, run an eval, test my agent, check agent quality, run
 5. Use `evaluation_get` to check for existing eval runs.
 6. Jump to the appropriate entry point.
 
+For migrated LangGraph hosted agents, see [Post-migration baseline evaluation](../create/references/langchain-langgraph-production.md#post-migration-baseline-evaluation).
+
 ## Loop Overview
 
 ```text
