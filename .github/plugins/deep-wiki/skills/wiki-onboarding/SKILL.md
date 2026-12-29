@@ -47,12 +47,14 @@ A landing page with:
 - **One-paragraph project summary**
 - **Guide selector table**:
 
+```markdown
 | Guide | Audience | What You'll Learn | Time |
 |-------|----------|-------------------|------|
 | [Contributor Guide](./contributor-guide.md) | New contributors with Python/JS experience | Setup, first PR, codebase patterns | ~30 min |
 | [Staff Engineer Guide](./staff-engineer-guide.md) | Staff/principal engineers | Architecture, design decisions, system boundaries | ~45 min |
 | [Executive Guide](./executive-guide.md) | VP/directors of engineering | Capabilities, risks, team topology, investment thesis | ~20 min |
 | [Product Manager Guide](./product-manager-guide.md) | Product managers | Features, user journeys, constraints, data model | ~20 min |
+```
 
 ## Language Detection
 

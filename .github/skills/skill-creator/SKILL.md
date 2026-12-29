@@ -435,7 +435,7 @@ vally eval --eval-spec tests/scenarios/<skill-name>/vally/eval.yaml \
 ```
 
 - [ ] `vally lint` passes with no errors
-- [ ] `vally eval` passes (no error-severity findings) when `COPILOT_TOKEN` is available; otherwise lint-only is acceptable, matching the [`Vally Evaluation`](../../workflows/vally-evaluation.yml) workflow behavior
+- [ ] `vally eval` passes (no error-severity findings) when `COPILOT_TOKEN` is available; otherwise lint-only is acceptable, matching the [`Vally Workflow Evaluation`](../../workflows/run-vally-evaluations.yml) workflow behavior
 - [ ] Skills without a `vally/` spec skip this step — it is optional per skill, not required for every skill
 
 **5. Spot check:**
