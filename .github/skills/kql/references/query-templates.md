@@ -175,12 +175,11 @@ Table
 
 ### Gap-based sessions
 ```kql
-// Group events into sessions (30-min idle gap)
+// Group events into sessions (30-min idle gap, 24-hour max session length)
 Events
 | order by UserId, Timestamp asc
-| extend SessionStart = row_window_session(Timestamp, 30m, 24h, UserId != prev(UserId))
+| extend SessionStart = row_window_session(Timestamp, 24h, 30m, UserId != prev(UserId))
 | summarize
-    SessionStart = min(Timestamp),
     SessionEnd = max(Timestamp),
     EventCount = count()
     by UserId, SessionStart

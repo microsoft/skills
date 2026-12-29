@@ -162,6 +162,8 @@ StormEvents
 
 Functions requiring serialization: `row_number()`, `row_cumsum()`, `prev()`, `next()`, `row_window_session()`.
 
+> **Argument order tip:** `row_window_session(Expr, MaxDistanceFromFirst, MaxDistanceBetweenNeighbors [, Restart])` takes the **maximum session duration** as its 2nd argument and the **idle gap** as its 3rd argument (for example, `row_window_session(Timestamp, 1h, 5m, UserId != prev(UserId))` for a 5-minute idle gap capped at 1 hour).
+
 ## 6. Memory-Safe Query Patterns
 
 The most common memory error. Caused by scanning too much data without pre-filtering.
