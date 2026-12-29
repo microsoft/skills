@@ -68,6 +68,8 @@ services:
 
 > Prerequisite: project scaffolded with `azd ai agent init`. If not, start at [create-hosted](../create/create-hosted.md).
 
+When verifying the azd environment at any step, use `azd env get-values` unless this is a LangGraph re-host whose environment may contain provider secrets. In that case, use `azd env get-value <KEY>` only for the required nonsecret settings; never dump the environment.
+
 ### Step 1 -- Resolve azd environment
 
 If the user provided an existing project endpoint, project ARM ID, or model deployment, set those values before deploy:
@@ -86,7 +88,7 @@ azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "<acr-login-server>"
 azd env set AZURE_CONTAINER_REGISTRY_RESOURCE_ID "<acr-resource-id>"
 ```
 
-Verify the azd environment with `azd env get-values`.
+Verify the azd environment before continuing.
 
 Run:
 
@@ -121,7 +123,7 @@ What this does:
 - Provisions required infrastructure. Top-level `azure.ai.connection` services are reconciled during **deploy**, not project provisioning.
 - Wires model deployments, AI Search, ACR, etc. `infra/layers/` provision in parallel when present.
 
-After provision completes for a new project, run `azd env get-values` and set missing required azd env values, especially `AZURE_AI_PROJECT_ID` and `AZURE_TENANT_ID`, before local run or the first `azd deploy`.
+After provision completes for a new project, verify the azd environment again and set any missing required values, especially `AZURE_AI_PROJECT_ID` and `AZURE_TENANT_ID`, before local run or the first `azd deploy`.
 
 ### Step 3 -- Pre-deployment check
 
@@ -129,15 +131,16 @@ Branch by deploy mode.
 
 #### Code deploy
 
-Run `azd env get-values` and verify that these values are set for the intended
-environment:
+Verify that these values are set for the intended environment:
 
 - `AZURE_AI_PROJECT_ENDPOINT`
 - `AZURE_AI_PROJECT_ID`
-- `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+- `AZURE_AI_MODEL_DEPLOYMENT_NAME` (for a LangGraph re-host, only when the app or its deployment configuration requires that variable)
 - `AZURE_TENANT_ID`
 
-For Python, verify that `<service-dir>/.agentignore` excludes `.venv/`, adding the rule if missing.
+For a LangGraph re-host with external models, verify each required credential has an authorized secret-backed runtime reference. If one is missing, stop and confirm its source before deploying. See [LangGraph credential guidance](../create/references/langchain-langgraph-hosting.md#model-wiring-and-tracing).
+
+For Python, verify that `<service-dir>/.agentignore` excludes `.venv/` and, for LangGraph re-hosts, `.env*`. Add or correct rules as needed.
 
 #### Container deploy
 
@@ -202,7 +205,7 @@ This step runs automatically after deploy. Ask the user which source to use and 
 
 | Choice | Command | What's next |
 |---|---|---|
-| (a) Agent instructions | `azd ai eval generate --from agent --agent-instruction "<agent purpose>" --no-wait --no-prompt` — use the service's `description:` in `azure.yaml`. | Generation runs server-side. Tell the user: *"Suite submitted. Collect the artifacts, configure and create the eval, then run `azd ai eval run start` whenever you're ready."* |
+| (a) Agent instructions | `azd ai eval generate --from agent --agent-instruction "$desc" --no-wait --no-prompt` (to prevent shell injection, read the service's `description:` from `azure.yaml` into a variable `desc` and pass `"$desc"` in Bash or `$desc` in PowerShell instead of pasting raw text into the command). | Generation runs server-side. Tell the user: *"Suite submitted. Collect the artifacts, configure and create the eval, then run `azd ai eval run start` whenever you're ready."* |
 | (b) Historical traces | `azd ai eval generate --from traces --trace-days 3 --max-samples 50 --no-wait --no-prompt` | Same as (a). |
 | (c) Existing `azure.eval.yaml` | Skip `generate`. | Tell the user: *"Using existing `azure.eval.yaml`. Create the eval with `azd ai eval create` if needed, then run `azd ai eval run start` when ready."* |
 | (d) No / later | Skip. | Tell the user: *"You can run `azd ai eval generate` (and then `eval run start` after setup) anytime."* |
@@ -261,7 +264,7 @@ Each env has its own `AGENT_<SVC>_*` vars.
 | `subscription quota exceeded` | Ask user to request quota; do not auto-retry. |
 | Bicep deploy errors | Forward `error.details[]` verbatim to the user. |
 | `RoleAssignmentUpdateNotPermitted` during provision | A role assignment already exists but conflicts. Check for existing role assignments with `az role assignment list --scope <resource-scope>`. The provision may have succeeded for all resources except RBAC — verify with `azd ai project show` and manually assign the `Cognitive Services User` role to the agent identity if needed. |
-| `eval generate` needs agent instructions | Retry with `--agent-instruction "<agent purpose>"` (Step 6 option (a)). |
+| `eval generate` needs agent instructions | Retry with `--agent-instruction "$desc"` (pass via a variable as in Step 6 option (a) to prevent shell injection). |
 
 For deeper logs, see [troubleshoot](../troubleshoot/troubleshoot.md).
 
@@ -386,7 +389,7 @@ This step runs automatically after deploy. Ask the user which source to use and 
 
 | Choice | Command | What's next |
 |---|---|---|
-| (a) Agent instructions | `azd ai eval generate --from agent --agent-instruction "<agent purpose>" --no-wait --no-prompt` | Generation runs server-side. Tell the user: *"Suite submitted. Collect the artifacts, configure and create the eval, then run `azd ai eval run start` whenever you're ready."* |
+| (a) Agent instructions | `azd ai eval generate --from agent --agent-instruction "$desc" --no-wait --no-prompt` (to prevent shell injection, read the agent purpose into a variable `desc` and pass `"$desc"` in Bash or `$desc` in PowerShell instead of pasting raw text into the command). | Generation runs server-side. Tell the user: *"Suite submitted. Collect the artifacts, configure and create the eval, then run `azd ai eval run start` whenever you're ready."* |
 | (b) Historical traces | `azd ai eval generate --from traces --trace-days 3 --max-samples 50 --no-wait --no-prompt` | Same as (a). |
 | (c) Existing `azure.eval.yaml` | Skip `generate`. | Tell the user: *"Using existing `azure.eval.yaml`. Create the eval with `azd ai eval create` if needed, then run `azd ai eval run start` when ready."* |
 | (d) No / later | Skip. | Tell the user: *"You can run `azd ai eval generate` (and then `eval run start` after setup) anytime."* |
