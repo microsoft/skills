@@ -670,7 +670,7 @@ See [`tests/README.md`](tests/README.md) for instructions on adding acceptance c
 
 Vally evaluation specs can live alongside harness scenarios under `tests/scenarios/<skill-name>/vally/`.
 
-- Workflow: [`Vally Evaluation`](.github/workflows/vally-evaluation.yml)
+- Workflow: [`Vally Workflow Evaluation`](.github/workflows/run-vally-evaluations.yml)
 - Trigger: changes under `tests/scenarios/**/vally/**` (plus manual runs via Actions)
 - Scope: lints resolved eval specs and runs evals when `COPILOT_TOKEN` is available
 
