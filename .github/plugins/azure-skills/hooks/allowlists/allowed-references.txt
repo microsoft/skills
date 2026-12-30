@@ -852,6 +852,7 @@ microsoft-foundry\foundry-agent\create\references\guardrails\guardrail-api-creat
 microsoft-foundry\foundry-agent\create\references\guardrails\guardrail-attach.md
 microsoft-foundry\foundry-agent\create\references\guardrails\guardrail-manage.md
 microsoft-foundry\foundry-agent\create\references\langchain-langgraph-hosting.md
+microsoft-foundry\foundry-agent\create\references\langchain-langgraph-production.md
 microsoft-foundry\foundry-agent\create\references\local-run.md
 microsoft-foundry\foundry-agent\create\references\managed-harness-agent.md
 microsoft-foundry\foundry-agent\create\references\re-host.md
