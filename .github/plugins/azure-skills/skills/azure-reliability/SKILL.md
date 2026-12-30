@@ -4,7 +4,7 @@ description: "Assess and improve the reliability posture of PaaS Applications (A
 license: MIT
 metadata:
   author: Microsoft
-  version: "1.1.2"
+  version: "1.1.3"
 ---
 
 # Azure Reliability Assessment & Configuration
@@ -196,7 +196,7 @@ The exact CLI commands per service live in the per-service references — pick t
 
    ⚠️  This is a live storage redundancy conversion:
       • Takes hours to days depending on data volume
-      • Small ongoing cost increase (~$0.01/GB/month more)
+      • Small ongoing cost increase (~USD 0.01/GB/month more)
       • Only supported for Standard general-purpose v2 accounts
 
    Do you want me to start the storage migration now? (yes / no / later)
@@ -337,7 +337,7 @@ The next step (optional) is multi-region failover with Azure Front Door:
    • Deploys compute + storage in a second region (paired region recommended)
    • Adds Azure Front Door for global load balancing with health-probe-driven failover
    • Protects against full region outages
-   • Estimated additional cost: ~2x compute (active-passive); Front Door ~$35/month base
+   • Estimated additional cost: ~2x compute (active-passive); Front Door ~USD 35/month base
 
 Do you want me to set up multi-region failover now? (yes / no / later)
 ```

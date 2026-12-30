@@ -4,15 +4,21 @@
 # cross-references with existing projects and subscription quota, and outputs a ranked table.
 #
 # Usage: ./discover_and_rank.sh <model-name> <model-version> [min-capacity]
+# min-capacity is a nonnegative integer in K TPM (default: 0).
 # Example: ./discover_and_rank.sh o3-mini 2025-01-31 200
 #
 # Output: Ranked table of regions with capacity, quota, project counts, and match status
+# Exit codes: 0 = success, 2 = invalid minimum capacity; other failures propagate.
 
 set -euo pipefail
 
 MODEL_NAME="${1:?Usage: $0 <model-name> <model-version> [min-capacity]}"
 MODEL_VERSION="${2:?Usage: $0 <model-name> <model-version> [min-capacity]}"
-MIN_CAPACITY="${3:-0}"
+MIN_CAPACITY="${3-0}"
+if [[ ! "$MIN_CAPACITY" =~ ^[0123456789]+$ ]]; then
+  printf '%s\n' 'min-capacity must be a nonnegative integer.' >&2
+  exit 2
+fi
 
 SUB_ID=$(az account show --query id -o tsv)
 
@@ -30,34 +36,31 @@ PROJECTS_JSON=$(az rest --method GET \
   2>/dev/null)
 
 # Get unique regions from capacity results for quota checking
-REGIONS=$(echo "$CAPACITY_JSON" | jq -r '.value[] | select(.properties.skuName=="GlobalStandard" and .properties.availableCapacity > 0) | .location' | sort -u)
+REGIONS=$(printf '%s\n' "$CAPACITY_JSON" | jq -r '.value[] | select(.properties.skuName=="GlobalStandard" and .properties.availableCapacity > 0) | .location' | sort -u)
 
-# Build quota map: check subscription quota per region
-declare -A QUOTA_MAP
-for region in $REGIONS; do
-  usage_json=$(az cognitiveservices usage list --location "$region" --subscription "$SUB_ID" -o json 2>/dev/null || echo "[]")
-  quota_avail=$(echo "$usage_json" | jq -r --arg name "OpenAI.GlobalStandard.$MODEL_NAME" \
-    '[.[] | select(.name.value == $name)] | if length > 0 then .[0].limit - .[0].currentValue else 0 end')
-  QUOTA_MAP[$region]="${quota_avail:-0}"
-done
-
-# Export quota map as JSON for Python
-QUOTA_JSON="{"
-first=true
-for region in "${!QUOTA_MAP[@]}"; do
-  if [ "$first" = true ]; then first=false; else QUOTA_JSON+=","; fi
-  QUOTA_JSON+="\"$region\":${QUOTA_MAP[$region]}"
-done
-QUOTA_JSON+="}"
-
-# Combine, rank, and output using inline Python (available on all Azure CLI installs)
-python3 -c "
+# Stream NUL-delimited JSON documents followed by region/quota pairs.
+{
+  printf '%s\0' "$CAPACITY_JSON" "$PROJECTS_JSON"
+  while IFS= read -r region; do
+    region=${region%$'\r'} # jq can emit CRLF on Windows.
+    [[ -n "$region" ]] || continue
+    usage_json=$(az cognitiveservices usage list --location "$region" --subscription "$SUB_ID" -o json 2>/dev/null || echo "[]")
+    quota_avail=$(printf '%s\n' "$usage_json" | jq -r --arg name "OpenAI.GlobalStandard.$MODEL_NAME" \
+      '[.[] | select(.name.value == $name)] | if length > 0 then .[0].limit - .[0].currentValue else 0 end')
+    printf '%s\0' "$region" "${quota_avail:-0}"
+  done <<< "$REGIONS"
+} | python3 -c "$(cat <<'PY'
 import json, sys
 
-capacity = json.loads('''${CAPACITY_JSON}''')
-projects = json.loads('''${PROJECTS_JSON}''')
-quota = json.loads('''${QUOTA_JSON}''')
-min_cap = int('${MIN_CAPACITY}')
+model_name, model_version, minimum = sys.argv[1:]
+min_cap = int(minimum)
+capacity_json, projects_json, *quota_fields, _ = sys.stdin.buffer.read().split(b'\0')
+capacity = json.loads(capacity_json)
+projects = json.loads(projects_json)
+quota = {
+    region.decode('utf-8'): json.loads(available)
+    for region, available in zip(quota_fields[::2], quota_fields[1::2])
+}
 
 # Build capacity map (GlobalStandard only)
 cap_map = {}
@@ -101,13 +104,14 @@ matching = sum(1 for r in results if r['meets'])
 with_quota = sum(1 for r in results if r['meets'] and r['quota_ok'])
 with_projects = sum(1 for r in results if r['meets'] and r['projects'] > 0)
 
-print(f'Model: {\"${MODEL_NAME}\"} v{\"${MODEL_VERSION}\"} | SKU: GlobalStandard | Min Capacity: {min_cap}K TPM')
+print(f'Model: {model_name} v{model_version} | SKU: GlobalStandard | Min Capacity: {min_cap}K TPM')
 print(f'Regions with capacity: {total} | Meets target: {matching} | With quota: {with_quota} | With projects: {with_projects}')
 print()
-print(f'{\"Region\":<22} {\"Available\":<12} {\"Meets Target\":<14} {\"Quota\":<12} {\"Projects\":<10} {\"Sample Project\"}')
+print(f'{"Region":<22} {"Available":<12} {"Meets Target":<14} {"Quota":<12} {"Projects":<10} {"Sample Project"}')
 print('-' * 100)
 for r in results:
     mark = 'YES' if r['meets'] else 'no'
-    q_display = f'{r[\"quota\"]}K' if r['quota'] > 0 else '0 (none)'
-    print(f'{r[\"region\"]:<22} {r[\"available\"]}K{\"\":.<10} {mark:<14} {q_display:<12} {r[\"projects\"]:<10} {r[\"sample\"]}')
-"
+    q_display = f'{r["quota"]}K' if r['quota'] > 0 else '0 (none)'
+    print(f'{r["region"]:<22} {r["available"]}K{"":.<10} {mark:<14} {q_display:<12} {r["projects"]:<10} {r["sample"]}')
+PY
+)" "$MODEL_NAME" "$MODEL_VERSION" "$MIN_CAPACITY"
