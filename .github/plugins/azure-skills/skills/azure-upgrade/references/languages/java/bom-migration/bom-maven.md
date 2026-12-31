@@ -21,6 +21,8 @@ Options:
 
 If the script fails after starting, treat that as an automation failure only: keep the resolved `TARGET_AZURE_SDK_BOM_VERSION`, manually apply the fallback steps below, and continue validation.
 
+The script refuses to parse a `pom.xml` over 5 MiB or containing a `<!DOCTYPE>`/`<!ENTITY>` declaration and exits non-zero; use the Manual Fallback for such projects.
+
 Under the hood (OpenRewrite recipes):
 - **Add BOM**: `AddManagedDependency` ([docs](https://docs.openrewrite.org/recipes/maven/addmanageddependency))
 - **Upgrade BOM**: `UpgradeDependencyVersion` ([docs](https://docs.openrewrite.org/recipes/maven/upgradedependencyversion))

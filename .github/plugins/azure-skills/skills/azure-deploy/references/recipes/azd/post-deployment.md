@@ -29,31 +29,7 @@ Complete workflow for apps using Entity Framework with Azure SQL Database.
 
 Grant the App Service or Container App's managed identity permissions on the SQL database.
 
-See [SQL Managed Identity Access](sql-managed-identity.md) for detailed SQL scripts and examples.
-
-**Quick Template:**
-
-```bash
-# Get the app identity name from azd
-eval $(azd env get-values)
-APP_NAME=$SERVICE_API_NAME  # or SERVICE_WEB_NAME
-
-# Connect as Entra admin and grant permissions
-# See sql-managed-identity.md for connection patterns
-```
-
-**PowerShell:**
-```powershell
-# Get the app identity name from azd
-azd env get-values | ForEach-Object {
-    $name, $value = $_.Split('=', 2)
-    Set-Item "env:$name" $value
-}
-$AppName = $env:SERVICE_API_NAME  # or SERVICE_WEB_NAME
-
-# Connect as Entra admin and grant permissions
-# See sql-managed-identity.md for connection patterns
-```
+Use the [grant-only instructions](sql-managed-identity.md#quick-grant) to validate the identity and apply the database permissions without running migrations.
 
 ### Step 2: Apply EF Core Migrations
 
