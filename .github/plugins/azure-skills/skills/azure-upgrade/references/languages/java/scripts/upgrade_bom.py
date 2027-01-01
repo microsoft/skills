@@ -39,6 +39,7 @@ import textwrap
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+import xml.parsers.expat
 
 GROUP_ID = "com.azure"
 ARTIFACT_ID = "azure-sdk-bom"
@@ -47,6 +48,7 @@ POM_NAMESPACE = {"m": "http://maven.apache.org/POM/4.0.0"}
 MIN_BOM_VERSION = "1.3.0"
 LATEST_VERSION_SENTINEL = "latest"
 HTTP_TIMEOUT_SECONDS = 30
+MAX_XML_BYTES = 5 * 1024 * 1024
 STABLE_SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
 # Maven constants
@@ -77,15 +79,62 @@ def _detect_build_system(project_dir: str) -> str:
     return "unknown"
 
 
+# ---------------------------------------------------------------------------
+# Safe XML helpers (stdlib only)
+# ---------------------------------------------------------------------------
+
+class UnsafeXmlError(ValueError):
+    """Raised when an XML document is refused before ElementTree parses it."""
+
+
+def _read_capped(stream, source: str) -> bytes:
+    data = stream.read(MAX_XML_BYTES + 1)
+    if len(data) > MAX_XML_BYTES:
+        raise UnsafeXmlError(f"{source} exceeds the {MAX_XML_BYTES} byte limit")
+    return data
+
+
+def _reject_dtd(data: bytes, source: str) -> None:
+    """Refuse documents with a DOCTYPE or entity declaration.
+
+    Uses an expat pre-scan so any document encoding is handled, and stops at
+    the declaration before any entity is expanded. Malformed XML is reported
+    as ET.ParseError to keep existing callers' error handling unchanged.
+    """
+    def refuse(*_args) -> None:
+        raise UnsafeXmlError(f"{source} contains a DOCTYPE or entity declaration")
+
+    scanner = xml.parsers.expat.ParserCreate()
+    scanner.StartDoctypeDeclHandler = refuse
+    scanner.EntityDeclHandler = refuse
+    scanner.UnparsedEntityDeclHandler = refuse
+    scanner.ExternalEntityRefHandler = refuse
+    try:
+        scanner.Parse(data, True)
+    except xml.parsers.expat.ExpatError as exc:
+        raise ET.ParseError(str(exc)) from exc
+
+
+def _safe_fromstring(data: bytes, source: str) -> ET.Element:
+    if len(data) > MAX_XML_BYTES:
+        raise UnsafeXmlError(f"{source} exceeds the {MAX_XML_BYTES} byte limit")
+    _reject_dtd(data, source)
+    return ET.fromstring(data)
+
+
 def _get_latest_bom_version() -> str:
     try:
         with urllib.request.urlopen(BOM_POM_URL, timeout=HTTP_TIMEOUT_SECONDS) as response:
-            pom_xml = response.read()
+            pom_xml = _read_capped(response, "Downloaded BOM pom.xml")
     except urllib.error.URLError as exc:
         raise SystemExit(f"Failed to download {BOM_POM_URL}: {exc}") from exc
+    except UnsafeXmlError as exc:
+        raise SystemExit(f"Refusing to parse BOM pom.xml from {BOM_POM_URL}: {exc}") from exc
 
     try:
-        root = ET.fromstring(pom_xml)
+        root = _safe_fromstring(pom_xml, "Downloaded BOM pom.xml")
+    except UnsafeXmlError as exc:
+        raise SystemExit(f"Refusing to parse BOM pom.xml from {BOM_POM_URL}: {exc}") from exc
     except ET.ParseError as exc:
         raise SystemExit(f"Failed to parse BOM pom.xml: {exc}") from exc
 
@@ -162,8 +211,14 @@ def _detect_maven(project_dir: str) -> str:
 
 
 def _has_maven_bom_entry(pom_path: str) -> bool:
+    """Return True if pom.xml manages azure-sdk-bom; False if absent or malformed.
+
+    Raises UnsafeXmlError when the file is oversized or declares a DOCTYPE/entity.
+    """
+    with open(pom_path, "rb") as f:
+        data = _read_capped(f, pom_path)
     try:
-        tree = ET.parse(pom_path)
+        tree = _safe_fromstring(data, pom_path)
     except ET.ParseError:
         return False
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
@@ -199,8 +254,18 @@ def _handle_maven(project_dir: str, bom_version: str, mvn_cmd: str | None) -> in
     pom_path = os.path.join(project_dir, "pom.xml")
     mvn = mvn_cmd or _detect_maven(project_dir)
 
+    try:
+        has_bom = _has_maven_bom_entry(pom_path)
+    except UnsafeXmlError as exc:
+        print(
+            f"[upgrade_bom] ERROR: Refusing to parse pom.xml: {exc}. "
+            "Edit pom.xml manually instead.",
+            file=sys.stderr,
+        )
+        return 1
+
     # Step 1: Add or upgrade the BOM
-    if not _has_maven_bom_entry(pom_path):
+    if not has_bom:
         print("[upgrade_bom] No existing azure-sdk-bom entry found — adding via AddManagedDependency.")
         options = ",".join([
             f"groupId={GROUP_ID}",

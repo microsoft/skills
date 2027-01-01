@@ -74,6 +74,8 @@ for threshold in [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95]:
 
 **Always re-run calibration when you change your dataset.**
 
+> ⚠️ `scripts/calibrate_grader.py` executes the grader file as Python. Before each run, show the user the `--grader` path, confirm they wrote or reviewed it, and get explicit approval.
+
 ## Consistency Rules
 
 When using multiple graders (Python for training, endpoint for debugging, local script for eval):

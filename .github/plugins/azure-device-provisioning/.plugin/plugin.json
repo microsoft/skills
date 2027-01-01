@@ -1,0 +1,23 @@
+{
+  "name": "azure-device-provisioning",
+  "description": "Azure IoT Device Provisioning Service capabilities for device lifecycle workflows, including onboarding validation, enrollment readiness, and fleet assessment.",
+  "version": "1.0.1",
+  "author": {
+    "name": "Microsoft",
+    "url": "https://www.microsoft.com"
+  },
+  "homepage": "https://github.com/microsoft/github-copilot-for-azure",
+  "repository": "https://github.com/microsoft/GitHub-Copilot-for-Azure",
+  "license": "MIT",
+  "keywords": [
+    "azure",
+    "cloud",
+    "iot",
+    "device-provisioning",
+    "dps",
+    "onboarding"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/copilot-hooks.json"
+}
