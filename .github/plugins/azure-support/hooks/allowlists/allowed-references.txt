@@ -1,4 +1,8 @@
 azure-support\references\checklist.md
+azure-support\references\outcomes\escalated.md
+azure-support\references\outcomes\inconclusive.md
+azure-support\references\outcomes\resolved-unverified.md
+azure-support\references\outcomes\resolved-verified.md
 azure-support\references\session-record.md
 azure-support\references\support-request.md
 azure-support\scripts\append-record.ps1
